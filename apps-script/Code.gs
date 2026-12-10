@@ -1,7 +1,8 @@
 /**
  * MIESCOR Job Order Automation System
  * Backend API: Google Apps Script (bound to the Google Sheet that receives the Google Form responses)
- * Frontend: index.html (hosted on GitHub Pages) calls this script's Web app URL.
+ * Frontend: index.html (hosted on Vercel) calls this script's Web app URL.
+ * Accounts: users sign up on the website; an admin approves them (Users tab).
  *
  * Flow:
  *   Employee submits Google Form  ->  response row lands in "Job Order Requests" sheet
@@ -20,6 +21,7 @@ const APP = {
   SYSTEM_NAME: 'Job Order Automation System',
   REQUEST_SHEET: 'Job Order Requests',
   PERSONNEL_SHEET: 'Personnel',
+  USERS_SHEET: 'Users',
   JO_PREFIX: 'JO',
   EMAIL_SENDER_NAME: 'MIESCOR Job Order System',
 };
@@ -68,20 +70,30 @@ const OPTIONS = {
 };
 
 // ---------------------------------------------------------------------------
-// Web API (called by the website hosted on GitHub Pages)
+// Web API (called by the website hosted on Vercel / GitHub Pages)
 //
-//   GET  ?action=data                         -> public, view-only data (emails masked)
-//   POST {action:'data',    passcode}         -> full data for the admin
-//   POST {action:'login',   passcode}         -> checks the admin passcode
-//   POST {action:'process', passcode, payload}-> updates the sheet + sends the email
+// All calls are POST with a JSON body {action, token, ...}:
+//   publicInfo                       -> form link (for the login page)
+//   signup  {name,email,department,password}
+//   login   {email,password}         -> {token, user}
+//   session {token}                  -> {user} if the session is still valid
+//   logout  {token}
+//   data    {token}                  -> dashboard data (any approved user)
+//   process {token,payload}          -> admin: update sheet + send email
+//   users   {token}                  -> admin: list accounts
+//   updateUser {token,email,status?,role?} -> admin: approve / reject / disable / change role
 //
 // Deploy as Web app with "Execute as: Me" and "Who has access: Anyone".
-// The admin passcode lives only in Script Properties (ADMIN_PASSCODE), never in GitHub.
+// Accounts live in the "Users" tab. Passwords are stored as salted hashes.
 // ---------------------------------------------------------------------------
 
-function doGet(e) {
-  const p = (e && e.parameter) || {};
-  if (p.action === 'data') return json_(handle_({ action: 'data' }));
+const SESSION_HOURS = 6;
+const USER_FIELDS = ['Email', 'Name', 'Department', 'Role', 'Status', 'Requested At',
+  'Approved By', 'Approved At', 'Last Login', 'Password Hash', 'Salt'];
+const ROLES = ['Viewer', 'Admin'];
+const USER_STATUSES = ['Pending', 'Approved', 'Rejected', 'Disabled'];
+
+function doGet() {
   return ContentService.createTextOutput(APP.COMPANY + ' ' + APP.SYSTEM_NAME + ' API is running.');
 }
 
@@ -98,17 +110,27 @@ function json_(obj) {
 function handle_(b) {
   try {
     switch (b.action) {
-      case 'data': {
-        const admin = b.passcode ? isAdmin_(b.passcode) : false;
-        if (b.passcode && !admin) return { ok: false, code: 'AUTH', error: 'Incorrect passcode.' };
-        return { ok: true, data: getAppData_(admin) };
-      }
+      case 'publicInfo':
+        return { ok: true, data: { formUrl: PropertiesService.getScriptProperties().getProperty('FORM_URL') || '' } };
+      case 'signup':
+        return { ok: true, data: signup_(b) };
       case 'login':
-        requireAdmin_(b.passcode);
-        return { ok: true };
+        return { ok: true, data: login_(b.email, b.password) };
+      case 'session':
+        return { ok: true, data: { user: requireUser_(b.token) } };
+      case 'logout':
+        CacheService.getScriptCache().remove('sess_' + b.token);
+        return { ok: true, data: {} };
+      case 'data':
+        return { ok: true, data: getAppData_(requireUser_(b.token)) };
       case 'process':
-        requireAdmin_(b.passcode);
-        return { ok: true, data: processJobOrder_(b.payload) };
+        requireUser_(b.token, 'Admin');
+        return { ok: true, data: processJobOrder_(b.payload, requireUser_(b.token)) };
+      case 'users':
+        requireUser_(b.token, 'Admin');
+        return { ok: true, data: { users: listUsers_() } };
+      case 'updateUser':
+        return { ok: true, data: { user: updateUser_(requireUser_(b.token, 'Admin'), b) } };
       default:
         return { ok: false, error: 'Unknown action.' };
     }
@@ -117,64 +139,217 @@ function handle_(b) {
   }
 }
 
-function isAdmin_(passcode) {
-  const real = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSCODE');
-  const ok = !!real && String(passcode || '') === real;
-  if (!ok) Utilities.sleep(1500); // slows down passcode guessing
-  return ok;
+function fail_(message, code) {
+  const err = new Error(message);
+  err.code = code || '';
+  throw err;
 }
 
-function requireAdmin_(passcode) {
-  if (!isAdmin_(passcode)) {
-    const err = new Error('Incorrect admin passcode.');
-    err.code = 'AUTH';
-    throw err;
+// ---------------------------------------------------------------------------
+// Accounts
+// ---------------------------------------------------------------------------
+
+/** Returns the Users sheet, creating it (with dropdowns) the first time. */
+function getUsersSheet_() {
+  const ss = getSpreadsheet_();
+  let sh = ss.getSheetByName(APP.USERS_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(APP.USERS_SHEET);
+    sh.getRange(1, 1, 1, USER_FIELDS.length).setValues([USER_FIELDS]).setFontWeight('bold').setBackground('#e8f0fe');
+    sh.setFrozenRows(1);
+    const role = SpreadsheetApp.newDataValidation().requireValueInList(ROLES, true).build();
+    const status = SpreadsheetApp.newDataValidation().requireValueInList(USER_STATUSES, true).build();
+    sh.getRange(2, USER_FIELDS.indexOf('Role') + 1, 999, 1).setDataValidation(role);
+    sh.getRange(2, USER_FIELDS.indexOf('Status') + 1, 999, 1).setDataValidation(status);
+    sh.setColumnWidth(1, 220);
+    sh.hideColumns(USER_FIELDS.indexOf('Password Hash') + 1, 2);
   }
+  return sh;
 }
 
-/** Creates a random admin passcode if there is none yet, and logs it. */
-function createAdminPasscode() {
-  const props = PropertiesService.getScriptProperties();
-  let code = props.getProperty('ADMIN_PASSCODE');
-  if (!code) {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-    code = '';
-    for (let i = 0; i < 10; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
-    props.setProperty('ADMIN_PASSCODE', code);
+/** Run once from the editor if you want to create the Users tab right away. */
+function setupAccounts() {
+  getUsersSheet_();
+  Logger.log('Users tab ready. Sign up on the website, then set your row to Role = Admin and Status = Approved.');
+}
+
+function readUsers_() {
+  const sh = getUsersSheet_();
+  if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, USER_FIELDS.length).getValues()
+    .map(function (r, i) {
+      const u = { row: i + 2 };
+      USER_FIELDS.forEach(function (f, j) { u[f] = r[j]; });
+      return u;
+    })
+    .filter(function (u) { return u.Email; });
+}
+
+function findUser_(email) {
+  email = normEmail_(email);
+  return readUsers_().filter(function (u) { return normEmail_(u.Email) === email; })[0] || null;
+}
+
+function normEmail_(s) { return String(s || '').trim().toLowerCase(); }
+
+function publicUser_(u) {
+  const iso = function (d) { return d instanceof Date ? d.toISOString() : (d || ''); };
+  return {
+    email: u.Email, name: u.Name, department: u.Department, role: u.Role || 'Viewer', status: u.Status || 'Pending',
+    requestedAt: iso(u['Requested At']), approvedBy: u['Approved By'] || '', approvedAt: iso(u['Approved At']),
+    lastLogin: iso(u['Last Login']),
+  };
+}
+
+function hashPassword_(password, salt) {
+  let h = salt + '|' + password;
+  for (let i = 0; i < 200; i++) {
+    h = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h + '|' + salt, Utilities.Charset.UTF_8));
   }
-  Logger.log('Admin passcode: ' + code + '  (change it in Project Settings > Script Properties > ADMIN_PASSCODE)');
-  return code;
+  return h;
 }
 
-/** Hides most of an email address for public viewers: juan@gmail.com -> j***@gmail.com */
-function maskEmail_(s) {
-  s = String(s || '');
-  const at = s.indexOf('@');
-  if (at < 1) return s ? '***' : '';
-  return s.charAt(0) + '***' + s.slice(at);
+function signup_(b) {
+  const name = String(b.name || '').trim();
+  const email = normEmail_(b.email);
+  const department = String(b.department || '').trim();
+  const password = String(b.password || '');
+  if (!name) fail_('Please enter your full name.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail_('Please enter a valid email address.');
+  if (password.length < 8) fail_('Password must be at least 8 characters.');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (findUser_(email)) fail_('An account with this email already exists.');
+    const salt = Utilities.getUuid();
+    const row = {};
+    row['Email'] = email; row['Name'] = name; row['Department'] = department;
+    row['Role'] = 'Viewer'; row['Status'] = 'Pending'; row['Requested At'] = new Date();
+    row['Password Hash'] = hashPassword_(password, salt); row['Salt'] = salt;
+    getUsersSheet_().appendRow(USER_FIELDS.map(function (f) { return row[f] !== undefined ? row[f] : ''; }));
+  } finally {
+    lock.releaseLock();
+  }
+  notifyAdminsOfSignup_(name, email, department);
+  return { message: 'Account created. An administrator needs to approve it before you can log in.' };
 }
 
-function maskPhone_(s) {
-  s = String(s || '');
-  return s ? s.replace(/\d(?=(?:\D*\d){3})/g, '•') : '';
+function login_(email, password) {
+  const u = findUser_(email);
+  if (!u || hashPassword_(String(password || ''), String(u.Salt)) !== u['Password Hash']) {
+    Utilities.sleep(1200); // slows down password guessing
+    fail_('Incorrect email or password.', 'LOGIN');
+  }
+  if (u.Status === 'Pending') fail_('Your account is waiting for administrator approval.', 'PENDING');
+  if (u.Status !== 'Approved') fail_('Your account has been ' + String(u.Status || 'disabled').toLowerCase() + '. Please contact an administrator.', 'BLOCKED');
+
+  const token = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
+  CacheService.getScriptCache().put('sess_' + token, normEmail_(u.Email), SESSION_HOURS * 3600);
+  getUsersSheet_().getRange(u.row, USER_FIELDS.indexOf('Last Login') + 1).setValue(new Date());
+  return { token: token, user: publicUser_(u) };
 }
 
-/** Everything the UI needs in one call. */
-function getAppData_(admin) {
+/** Returns the logged-in user (re-checked against the Users tab on every call). */
+function requireUser_(token, role) {
+  const email = token ? CacheService.getScriptCache().get('sess_' + token) : null;
+  if (!email) fail_('Your session has expired. Please log in again.', 'AUTH');
+  const u = findUser_(email);
+  if (!u || u.Status !== 'Approved') {
+    CacheService.getScriptCache().remove('sess_' + token);
+    fail_('Your account is no longer active.', 'AUTH');
+  }
+  if (role === 'Admin' && u.Role !== 'Admin') fail_('Only administrators can do this.', 'FORBIDDEN');
+  return publicUser_(u);
+}
+
+function listUsers_() {
+  return readUsers_().map(publicUser_).sort(function (a, b) { return String(b.requestedAt).localeCompare(String(a.requestedAt)); });
+}
+
+function updateUser_(admin, b) {
+  const u = findUser_(b.email);
+  if (!u) fail_('User not found.');
+  const isSelf = normEmail_(u.Email) === normEmail_(admin.email);
+  if (isSelf && ((b.status && b.status !== 'Approved') || (b.role && b.role !== 'Admin'))) {
+    fail_('You cannot disable or demote your own account.');
+  }
+  if (b.status && USER_STATUSES.indexOf(b.status) === -1) fail_('Invalid status.');
+  if (b.role && ROLES.indexOf(b.role) === -1) fail_('Invalid role.');
+
+  const sh = getUsersSheet_();
+  const col = function (f) { return USER_FIELDS.indexOf(f) + 1; };
+  const before = u.Status;
+  if (b.role) sh.getRange(u.row, col('Role')).setValue(b.role);
+  if (b.status) {
+    sh.getRange(u.row, col('Status')).setValue(b.status);
+    if (b.status === 'Approved' && before !== 'Approved') {
+      sh.getRange(u.row, col('Approved By')).setValue(admin.email);
+      sh.getRange(u.row, col('Approved At')).setValue(new Date());
+    }
+  }
+  SpreadsheetApp.flush();
+  const updated = findUser_(u.Email);
+  if (b.status && b.status !== before && (b.status === 'Approved' || b.status === 'Rejected')) {
+    try { sendAccountEmail_(updated); } catch (err) { /* email is best effort */ }
+  }
+  return publicUser_(updated);
+}
+
+function notifyAdminsOfSignup_(name, email, department) {
+  const admins = readUsers_().filter(function (u) { return u.Role === 'Admin' && u.Status === 'Approved'; })
+    .map(function (u) { return u.Email; });
+  if (!admins.length) return;
+  try {
+    MailApp.sendEmail({
+      to: admins.join(','),
+      subject: 'New account request: ' + name,
+      htmlBody: emailShell_('New account request',
+        '<p style="margin:0 0 12px">' + esc_(name) + ' (' + esc_(email) + (department ? ', ' + esc_(department) : '') +
+        ') created an account and is waiting for approval.</p><p style="margin:0">Open the website and go to <b>User Accounts</b> to approve or reject it.</p>'),
+      name: APP.EMAIL_SENDER_NAME,
+    });
+  } catch (err) { /* best effort */ }
+}
+
+function sendAccountEmail_(u) {
+  const approved = u.Status === 'Approved';
+  MailApp.sendEmail({
+    to: u.Email,
+    subject: approved ? 'Your account has been approved' : 'Your account request was not approved',
+    htmlBody: emailShell_(approved ? 'Your account has been approved' : 'Your account request was not approved',
+      '<p style="margin:0 0 12px">Hi ' + esc_(u.Name) + ',</p>' +
+      (approved
+        ? '<p style="margin:0">You can now log in to the ' + APP.SYSTEM_NAME + ' with your email and password. Your role: <b>' + esc_(u.Role) + '</b>.</p>'
+        : '<p style="margin:0">An administrator did not approve your account request. Please contact your administrator if you think this is a mistake.</p>')),
+    name: APP.EMAIL_SENDER_NAME,
+  });
+}
+
+function emailShell_(title, inner) {
+  return '<div style="background:#f3f5f9;padding:24px;font-family:Segoe UI,Arial,sans-serif">' +
+    '<div style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e3e7ee">' +
+    '<div style="background:#0b2545;padding:18px 24px;color:#fff;font-weight:700">' + APP.COMPANY +
+    ' <span style="color:#f7a440">•</span> <span style="font-weight:400">' + APP.SYSTEM_NAME + '</span></div>' +
+    '<div style="padding:24px;font-size:14px;color:#374151;line-height:1.5"><h2 style="margin:0 0 12px;font-size:19px;color:#111827">' +
+    esc_(title) + '</h2>' + inner + '</div></div></div>';
+}
+
+function esc_(s) {
+  return String(s === undefined || s === null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/** Everything the dashboard needs in one call. */
+function getAppData_(user) {
   const sheet = getRequestSheet_();
   const props = PropertiesService.getScriptProperties();
-  let requests = readRequests_(sheet);
-  if (!admin) {
-    requests = requests.map(function (r) {
-      r.email = maskEmail_(r.email);
-      r.contact = maskPhone_(r.contact);
-      r.processedBy = r.processedBy ? 'Admin' : '';
-      return r;
-    });
-  }
+  const admin = user.role === 'Admin';
   return {
+    user: user,
     admin: admin,
-    requests: requests,
+    pendingUsers: admin ? readUsers_().filter(function (u) { return u.Status === 'Pending'; }).length : 0,
+    requests: readRequests_(sheet),
     personnel: readPersonnel_(),
     options: OPTIONS,
     formUrl: props.getProperty('FORM_URL') || '',
@@ -188,7 +363,7 @@ function getAppData_(admin) {
  * @param {Object} p {row, timestamp, status, priority, scheduledDate, targetDate,
  *                    personnel, remarks, sendEmail}
  */
-function processJobOrder_(p) {
+function processJobOrder_(p, admin) {
   if (!p || !p.row) throw new Error('Missing request reference.');
   if (OPTIONS.statuses.indexOf(p.status) === -1) throw new Error('Please choose a valid status.');
   if (!p.personnel && p.status !== 'Rejected') throw new Error('Please assign personnel.');
@@ -220,7 +395,7 @@ function processJobOrder_(p) {
       targetDate: parseDate_(p.targetDate),
       personnel: p.personnel || '',
       remarks: p.remarks || '',
-      processedBy: Session.getEffectiveUser().getEmail(),
+      processedBy: (admin && admin.email) || Session.getEffectiveUser().getEmail(),
       processedAt: new Date(),
     };
     Object.keys(updates).forEach(function (key) {
@@ -484,8 +659,9 @@ function setupSystem() {
   Logger.log('Setup complete.');
   Logger.log('Form (share with employees): ' + form.getPublishedUrl());
   Logger.log('Form (edit): ' + form.getEditUrl());
-  createAdminPasscode();
+  getUsersSheet_();
   Logger.log('Next: Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).');
+  Logger.log('Then sign up on the website and set your row in the Users tab to Role = Admin, Status = Approved.');
 }
 
 const DUMMY_PERSONNEL = [

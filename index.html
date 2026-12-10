@@ -293,6 +293,173 @@
     .sync-text { display: none; }
     .form-grid, .kv { grid-template-columns: 1fr; }
   }
+
+  /* =====================================================================
+     Sidebar: icon rail that slides open on hover (desktop)
+     ===================================================================== */
+  .sidebar .lbl { white-space: nowrap; }
+  .brand-logo, .sidebar .avatar { flex: none; }
+  .nav a { position: relative; white-space: nowrap; }
+  .nav a svg.i { transition: transform .2s ease; }
+  .nav a:hover svg.i { transform: translateX(2px) scale(1.08); }
+  .nav a::after {
+    content: ''; position: absolute; left: 0; top: 50%; width: 3px; height: 0; border-radius: 0 3px 3px 0;
+    background: var(--accent); transform: translateY(-50%); transition: height .25s ease;
+  }
+  .nav a.active::after { height: 60%; }
+  .nav a.active { box-shadow: none; }
+  @media (min-width: 861px) {
+    .sidebar {
+      position: fixed; left: 0; top: 0; z-index: 35; width: 76px; overflow: hidden;
+      transition: width .32s cubic-bezier(.4, 0, .2, 1), box-shadow .32s ease;
+    }
+    .sidebar:hover, .sidebar:focus-within { width: 260px; box-shadow: 12px 0 40px rgba(11, 37, 69, .35); }
+    .main { margin-left: 76px; }
+    .brand { padding: 22px 20px 18px; }
+    .sidebar .lbl { opacity: 0; transform: translateX(-8px); transition: opacity .18s ease, transform .25s ease; }
+    .sidebar:hover .lbl, .sidebar:focus-within .lbl { opacity: 1; transform: none; transition-delay: .08s; }
+    .nav { padding: 14px 14px; }
+    .nav a { padding: 11px 15px; gap: 16px; }
+    .nav-label { height: 30px; padding: 12px 15px 6px; position: relative; }
+    .nav-label::before {
+      content: ''; position: absolute; left: 18px; right: 18px; top: 17px; height: 1px; background: rgba(255,255,255,.12);
+      transition: opacity .2s;
+    }
+    .sidebar:hover .nav-label::before, .sidebar:focus-within .nav-label::before { opacity: 0; }
+    /* badges sit on the icon while collapsed, then slide to the right edge */
+    .nav .count { position: absolute; left: 30px; top: 3px; transform: scale(.82); transition: left .3s ease, transform .3s ease; }
+    .sidebar:hover .nav .count, .sidebar:focus-within .nav .count { left: 196px; top: 50%; transform: translateY(-50%); }
+    .sidebar-foot { padding: 16px 20px 20px; }
+  }
+
+  /* =====================================================================
+     Motion
+     ===================================================================== */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(10,172,35,.45); } 70% { box-shadow: 0 0 0 8px rgba(10,172,35,0); } 100% { box-shadow: 0 0 0 0 rgba(10,172,35,0); } }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes float { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(30px, -24px) scale(1.08); } }
+  @keyframes shine { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
+
+  .live-dot { animation: pulse 2s infinite; }
+  #content.animate .welcome { animation: fadeUp .5s ease both; }
+  #content.animate .kpi { animation: fadeUp .55s cubic-bezier(.2,.8,.2,1) both; }
+  #content.animate .kpi:nth-child(1) { animation-delay: .05s; }
+  #content.animate .kpi:nth-child(2) { animation-delay: .12s; }
+  #content.animate .kpi:nth-child(3) { animation-delay: .19s; }
+  #content.animate .kpi:nth-child(4) { animation-delay: .26s; }
+  #content.animate .grid-2 > .card { animation: fadeUp .6s ease both; animation-delay: .3s; }
+  #content.animate .grid-2 > .card + .card { animation-delay: .38s; }
+  #content.animate .grid-2b > .card { animation: fadeUp .6s ease both; animation-delay: .45s; }
+  #content.animate .grid-2b > .card + .card { animation-delay: .52s; }
+  #content.animate > .card { animation: fadeUp .5s ease both; }
+  #content.animate .hbar-fill { transform-origin: left; animation: growX .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: .5s; }
+  #content.animate .bar { transform-box: fill-box; transform-origin: bottom; animation: growY .7s cubic-bezier(.2,.8,.2,1) both; }
+  #content.animate .t tbody tr, .t.rows-in tbody tr { animation: fadeUp .4s ease both; }
+  #content.animate .t tbody tr:nth-child(1), .t.rows-in tbody tr:nth-child(1) { animation-delay: .10s; }
+  #content.animate .t tbody tr:nth-child(2), .t.rows-in tbody tr:nth-child(2) { animation-delay: .14s; }
+  #content.animate .t tbody tr:nth-child(3), .t.rows-in tbody tr:nth-child(3) { animation-delay: .18s; }
+  #content.animate .t tbody tr:nth-child(4), .t.rows-in tbody tr:nth-child(4) { animation-delay: .22s; }
+  #content.animate .t tbody tr:nth-child(5), .t.rows-in tbody tr:nth-child(5) { animation-delay: .26s; }
+  #content.animate .t tbody tr:nth-child(6), .t.rows-in tbody tr:nth-child(6) { animation-delay: .30s; }
+  #content.animate .t tbody tr:nth-child(7), .t.rows-in tbody tr:nth-child(7) { animation-delay: .34s; }
+  #content.animate .t tbody tr:nth-child(8), .t.rows-in tbody tr:nth-child(8) { animation-delay: .38s; }
+  #content.animate .t tbody tr:nth-child(n+9), .t.rows-in tbody tr:nth-child(n+9) { animation-delay: .42s; }
+
+  /* hover / press feedback */
+  .card { transition: box-shadow .25s ease, transform .25s ease, border-color .25s ease; }
+  .grid-2 > .card:hover, .grid-2b > .card:hover { box-shadow: 0 10px 28px -12px rgba(16,24,40,.22); }
+  .kpi { position: relative; overflow: hidden; }
+  .kpi:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -14px rgba(16,24,40,.3); }
+  .kpi .kpi-icon { transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .kpi:hover .kpi-icon { transform: rotate(-8deg) scale(1.12); }
+  .kpi::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--accent)); transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+  .kpi:hover::after { transform: scaleX(1); }
+  .btn { transition: background .15s, border-color .15s, transform .1s, box-shadow .2s; }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .btn-primary { position: relative; overflow: hidden; box-shadow: 0 4px 12px -4px rgba(30,91,216,.55); }
+  .btn-primary::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(-120%) skewX(-20deg); }
+  .btn-primary:hover::after { animation: shine .7s ease; }
+  .t tbody tr { transition: background .15s, box-shadow .15s; }
+  .t:not(.t-static) tbody tr:hover { box-shadow: inset 3px 0 0 var(--primary); }
+  .hbar-fill { transition: filter .2s; }
+  .hbar:hover .hbar-fill { filter: brightness(1.12); }
+  .chip, .new-badge { transition: transform .15s; }
+  tr:hover .new-badge { transform: scale(1.08); }
+  .drawer.open .drawer-b > * { animation: fadeUp .4s ease both; }
+  .drawer.open .drawer-b > *:nth-child(2) { animation-delay: .05s; }
+  .drawer.open .drawer-b > *:nth-child(3) { animation-delay: .1s; }
+  .drawer.open .drawer-b > *:nth-child(n+4) { animation-delay: .15s; }
+  .success-icon { animation: pop .5s cubic-bezier(.2,.8,.2,1) both; }
+  .step { animation: fadeUp .4s ease both; }
+  .step:nth-child(2) { animation-delay: .1s; } .step:nth-child(3) { animation-delay: .2s; }
+
+  /* =====================================================================
+     Login / sign-up screen
+     ===================================================================== */
+  .auth { display: none; position: fixed; inset: 0; z-index: 80; background: var(--bg); grid-template-columns: 1.05fr 1fr; }
+  body.logged-out .auth { display: grid; }
+  body.logged-out .app { display: none; }
+  .auth-art { position: relative; overflow: hidden; background: linear-gradient(140deg, #0b2545 0%, #13315c 55%, #1e5bd8 130%); color: #fff; display: flex; align-items: center; padding: 56px; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; animation: float 12s ease-in-out infinite; }
+  .b1 { width: 360px; height: 360px; background: #f39c32; top: -90px; right: -60px; }
+  .b2 { width: 300px; height: 300px; background: #257de0; bottom: -80px; left: -60px; animation-delay: -4s; }
+  .b3 { width: 200px; height: 200px; background: #8b5cf6; bottom: 22%; right: 18%; opacity: .35; animation-delay: -8s; }
+  .auth-art-inner { position: relative; max-width: 470px; animation: fadeUp .7s ease both; }
+  .auth-art .brand-name { font-size: 20px; }
+  .auth-art h2 { font-size: 32px; line-height: 1.2; margin: 34px 0 26px; letter-spacing: -.5px; }
+  .auth-points { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+  .auth-points li { display: flex; gap: 12px; align-items: center; color: #d6e0f0; animation: fadeUp .6s ease both; }
+  .auth-points li:nth-child(1) { animation-delay: .25s; } .auth-points li:nth-child(2) { animation-delay: .35s; } .auth-points li:nth-child(3) { animation-delay: .45s; }
+  .auth-points span { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,.12); display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--accent); flex: none; }
+  .auth-panel { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; overflow-y: auto; }
+  .auth-card { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; box-shadow: 0 24px 48px -24px rgba(16,24,40,.25); animation: fadeUp .5s ease both; }
+  .auth-card h3 { margin: 0 0 4px; font-size: 22px; }
+  .muted-p { margin: 0 0 22px; color: var(--text-3); }
+  .auth-card form { display: flex; flex-direction: column; gap: 14px; }
+  .auth-card .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn-block { width: 100%; justify-content: center; height: 44px; margin-top: 6px; font-size: 14px; }
+  .switch { text-align: center; margin: 18px 0 0; color: var(--text-3); font-size: 13.5px; }
+  .switch a, .auth-form-link { color: var(--primary); font-weight: 600; text-decoration: none; }
+  .switch a:hover, .auth-form-link:hover { text-decoration: underline; }
+  .auth-form-link { margin-top: 20px; font-size: 13.5px; }
+  .ok-msg { background: #e3f6e8; color: #136b2c; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 16px; display: none; }
+  .auth-preview { display: none; margin-top: 16px; font-size: 12.5px; color: #8a5300; background: #fff7e6; border: 1px solid #f6dfb3; border-radius: 8px; padding: 10px 12px; max-width: 420px; text-align: center; }
+  @media (max-width: 860px) {
+    .auth { grid-template-columns: 1fr; }
+    .auth-art { display: none; }
+    .auth-card .two { grid-template-columns: 1fr; }
+  }
+
+  /* =====================================================================
+     User Accounts page
+     ===================================================================== */
+  .t-static tbody tr { cursor: default; }
+  .who { display: flex; align-items: center; gap: 10px; }
+  .avatar.sm { width: 32px; height: 32px; font-size: 12px; background: #e6efff; color: #1d4cb5; }
+  .role-badge { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; background: #eef0f3; color: #4b5563; }
+  .role-badge.admin { background: #fff0e3; color: #a24a00; }
+  .us-pending { background: #fff4e0; color: #8f5200; }
+  .us-approved { background: #e3f6e8; color: #136b2c; }
+  .us-rejected { background: #fdeaea; color: #b02121; }
+  .us-disabled { background: #eef0f3; color: #4b5563; }
+  .row-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+  .btn-success { background: #0b8a22; border-color: #0b8a22; color: #fff; }
+  .btn-success:hover { background: #087a1d; }
+  .btn-danger-ghost { color: #b02121; border-color: #f1c4c4; background: #fff; }
+  .btn-danger-ghost:hover { background: #fdeaea; }
+  .select-sm { height: 32px; font-size: 12.5px; padding: 0 26px 0 10px; }
+  .muted-s { color: var(--text-3); font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; }
+  .muted-s svg.i { width: 15px; height: 15px; }
+  tr.busy { opacity: .5; pointer-events: none; }
+  tr.row-out { animation: fadeIn .28s ease reverse both; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
 </style>
 </head>
 <body>
@@ -301,31 +468,32 @@
     <div class="brand">
       <div class="brand-mark">
         <div class="brand-logo">M</div>
-        <div>
+        <div class="lbl">
           <div class="brand-name">MIESCOR</div>
           <div class="brand-sub">Job Order Automation System</div>
         </div>
       </div>
     </div>
     <nav class="nav">
-      <div class="nav-label">Menu</div>
-      <a data-view="dashboard" class="active"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</a>
-      <a data-view="requests"><svg class="i" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Job Requests<span class="count" id="navPending">0</span></a>
-      <a data-view="history"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>Job Order History</a>
-      <div class="nav-label">Google Workspace</div>
-      <a id="lnkForm" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8M16 17H8"/></svg>Request Form</a>
-      <a id="lnkSheet" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Google Sheet</a>
+      <div class="nav-label"><span class="lbl">Menu</span></div>
+      <a data-view="dashboard" class="active" title="Dashboard"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="lbl">Dashboard</span></a>
+      <a data-view="requests" title="Job Requests"><svg class="i" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span class="lbl">Job Requests</span><span class="count" id="navPending">0</span></a>
+      <a data-view="history" title="Job Order History"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span class="lbl">Job Order History</span></a>
+      <a data-view="users" id="navUsers" title="User Accounts" style="display:none"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="lbl">User Accounts</span><span class="count" id="navUsersCount" style="display:none">0</span></a>
+      <div class="nav-label"><span class="lbl">Google Workspace</span></div>
+      <a id="lnkForm" target="_blank" rel="noopener" title="Request Form"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8M16 17H8"/></svg><span class="lbl">Request Form</span></a>
+      <a id="lnkSheet" target="_blank" rel="noopener" title="Google Sheet"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg><span class="lbl">Google Sheet</span></a>
     </nav>
     <div class="sidebar-foot">
       <div class="user">
-        <div class="avatar" id="avatar">A</div>
-        <div><div class="user-email" id="userEmail">—</div><div style="color:#93a4c0" id="userRole"></div></div>
+        <div class="avatar" id="avatar">?</div>
+        <div class="lbl"><div class="user-email" id="userEmail">—</div><div style="color:#93a4c0" id="userRole"></div></div>
       </div>
     </div>
   </aside>
 
   <div class="main">
-    <div class="preview-banner" id="previewBanner">Preview mode: showing sample data (no Google Sheets or email). Admin passcode for the preview is <b>demo</b>. Set API_URL in index.html to go live.</div>
+    <div class="preview-banner" id="previewBanner">Preview mode: sample data only (no Google Sheets or email).</div>
     <header class="topbar">
       <button class="btn icon-btn btn-ghost menu-btn" id="menuBtn" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div>
@@ -334,28 +502,65 @@
       </div>
       <div class="spacer"></div>
       <div class="sync"><span class="live-dot"></span><span class="sync-text" id="syncText">Connecting…</span></div>
-      <button class="btn" id="authBtn">Admin login</button>
       <button class="btn icon-btn" id="refreshBtn" title="Refresh now" aria-label="Refresh"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
+      <button class="btn" id="logoutBtn"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span class="sync-text">Log out</span></button>
     </header>
-    <main class="content" id="content">
-      <div class="loading"><svg class="i spin" viewBox="0 0 24 24" style="width:28px;height:28px"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg>Loading job orders from Google Sheets…</div>
-    </main>
+    <main class="content" id="content"></main>
   </div>
 </div>
 
+<!-- ================= Login / sign-up screen ================= -->
+<section class="auth" id="auth">
+  <div class="auth-art">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="auth-art-inner">
+      <div class="brand-mark"><div class="brand-logo">M</div><div><div class="brand-name">MIESCOR</div><div class="brand-sub">Job Order Automation System</div></div></div>
+      <h2>Every job order, from request to completion, in one place.</h2>
+      <ul class="auth-points">
+        <li><span>1</span>Employees submit requests through the Google Form</li>
+        <li><span>2</span>Requests appear here automatically, synced with Google Sheets</li>
+        <li><span>3</span>Admins schedule, assign and approve. Requesters get an email</li>
+      </ul>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-card" id="authLogin">
+      <h3>Welcome back</h3>
+      <p class="muted-p">Log in to view and manage job orders.</p>
+      <div class="ok-msg" id="loginOk"></div>
+      <div class="err" id="loginNotice"></div>
+      <div class="err" id="loginErr"></div>
+      <form id="authLoginForm" novalidate>
+        <div class="field"><label for="loginEmail">Email</label><input type="email" id="loginEmail" autocomplete="username"></div>
+        <div class="field"><label for="loginPassword">Password</label><input type="password" id="loginPassword" autocomplete="current-password"></div>
+        <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Log in</button>
+      </form>
+      <p class="switch">Don't have an account? <a href="#" data-auth="signup">Create one</a></p>
+    </div>
+    <div class="auth-card" id="authSignup" style="display:none">
+      <h3>Create an account</h3>
+      <p class="muted-p">An administrator will review and approve your account.</p>
+      <div class="err" id="signupErr"></div>
+      <form id="authSignupForm" novalidate>
+        <div class="field"><label for="suName">Full name</label><input id="suName" autocomplete="name"></div>
+        <div class="field"><label for="suEmail">Email</label><input type="email" id="suEmail" autocomplete="email"></div>
+        <div class="field"><label for="suDept">Department</label>
+          <select id="suDept"><option value="">Select department…</option><option>Engineering</option><option>Operations</option><option>Finance</option><option>Human Resources</option><option>Information Technology</option><option>Procurement</option><option>Safety &amp; Quality</option><option>Administration</option></select></div>
+        <div class="two">
+          <div class="field"><label for="suPassword">Password</label><input type="password" id="suPassword" autocomplete="new-password" placeholder="At least 8 characters"></div>
+          <div class="field"><label for="suPassword2">Confirm password</label><input type="password" id="suPassword2" autocomplete="new-password"></div>
+        </div>
+        <button class="btn btn-primary btn-block" id="signupBtn" type="submit">Create account</button>
+      </form>
+      <p class="switch">Already have an account? <a href="#" data-auth="login">Log in</a></p>
+    </div>
+    <a class="auth-form-link" id="authForm" target="_blank" rel="noopener" style="display:none">Need something fixed? Submit a job order request →</a>
+    <div class="auth-preview" id="authPreview">Preview mode: log in with <b>admin@example.com</b> or <b>viewer@example.com</b>, password <b>demo1234</b>.</div>
+  </div>
+</section>
+
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-hidden="true"></aside>
-<form class="modal" id="loginModal" autocomplete="off">
-  <div class="modal-icon"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-  <h3>Admin login</h3>
-  <p>Enter the admin passcode to process and update job orders. Visitors can view the dashboard without logging in.</p>
-  <div class="err" id="loginErr"></div>
-  <div class="field"><label for="loginInput">Passcode</label><input type="password" id="loginInput" autocomplete="current-password"></div>
-  <div class="modal-f">
-    <button type="button" class="btn" id="loginCancel">Cancel</button>
-    <button type="submit" class="btn btn-primary" id="loginSubmit">Log in</button>
-  </div>
-</form>
 <div class="toasts" id="toasts"></div>
 <div class="tip" id="tip"><div class="tv"></div><div class="tl"></div></div>
 
@@ -386,6 +591,7 @@ const ICON = {
   send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
   lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 };
 const icon = (name, extra = '') => `<svg class="i ${extra}" viewBox="0 0 24 24">${ICON[name]}</svg>`;
@@ -421,7 +627,7 @@ const LIVE = /^https:\/\/script\.google\.com\//.test(API_URL);
 class ApiError extends Error { constructor(msg, code) { super(msg); this.code = code; } }
 async function api(action, extra = {}) {
   const body = { action, ...extra };
-  if (state.passcode && !body.passcode) body.passcode = state.passcode;
+  if (state.token && !body.token) body.token = state.token;
   let res;
   if (!LIVE) {
     res = await Mock.handle(body);
@@ -438,19 +644,22 @@ async function api(action, extra = {}) {
       throw new ApiError('The backend did not return data. Check that the Apps Script Web app is deployed with "Who has access: Anyone" and that API_URL is correct.', 'BAD_RESPONSE');
     }
   }
-  if (!res.ok) throw new ApiError(res.error || 'Request failed', res.code);
+  if (!res.ok) {
+    if (res.code === 'AUTH' && action !== 'login') sessionEnded(res.error);
+    throw new ApiError(res.error || 'Request failed', res.code);
+  }
   return res.data;
 }
 
 /* =========================================================================
    State
    ========================================================================= */
-// sessionStorage can be unavailable (privacy modes, file previews); fall back to memory
+// localStorage can be unavailable (privacy modes, file previews); fall back to memory
 const store = (() => {
   const mem = {};
   return {
-    get: (k) => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return mem[k] || ''; } },
-    set: (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch (e) { mem[k] = v; } },
+    get: (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return mem[k] || ''; } },
+    set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { mem[k] = v; } },
   };
 })();
 const state = {
@@ -458,12 +667,15 @@ const state = {
   view: 'dashboard',
   reqFilter: { q: '', urgency: 'all', type: 'all' },
   histFilter: { q: '', status: 'all' },
+  userFilter: 'Pending',
+  users: null,
   current: null,
   seenRows: null,
   busy: false,
-  passcode: store.get('jo_passcode'),
+  token: store.get('jo_token'),
+  user: null,
 };
-const isAdmin = () => !!(state.data && state.data.admin);
+const isAdmin = () => !!(state.user && state.user.role === 'Admin');
 const pending = () => state.data.requests.filter((r) => !isProcessed(r));
 const processed = () => state.data.requests.filter(isProcessed);
 
@@ -471,25 +683,18 @@ const VIEWS = {
   dashboard: ['Dashboard', 'Overview of job order requests'],
   requests: ['Job Requests', 'Pending requests submitted through the Google Form'],
   history: ['Job Order History', 'All processed job orders'],
+  users: ['User Accounts', 'Approve sign-ups and manage who can access the system'],
 };
 
 /* =========================================================================
    Data loading + auto-sync
    ========================================================================= */
 async function load(silent = false) {
+  if (!state.token) return;
   const btn = $('#refreshBtn svg');
   btn.classList.add('spin');
   try {
-    let data;
-    try {
-      data = await api('data');
-    } catch (e) {
-      if (e.code !== 'AUTH') throw e;
-      // saved passcode no longer valid: fall back to view-only
-      setPasscode('');
-      data = await api('data');
-    }
-    const firstLoad = !state.data;
+    const data = await api('data');
     // detect new form submissions since the last sync
     const rows = new Set(data.requests.map((r) => r.row + '|' + r.timestamp));
     if (state.seenRows) {
@@ -498,12 +703,15 @@ async function load(silent = false) {
     }
     state.seenRows = rows;
     state.data = data;
+    state.user = data.user;
     $('#syncText').textContent = `Synced with Google Sheets · ${fmtTime(new Date())}`;
-    if (firstLoad) $('#previewBanner').style.display = LIVE ? 'none' : 'block';
     initChrome();
-    if (!(silent && $('#drawer').classList.contains('open'))) render();
+    if (state.view === 'users' && !isAdmin()) state.view = 'dashboard';
+    const first = !state.rendered; state.rendered = true;
+    if (!(silent && ($('#drawer').classList.contains('open') || state.view === 'users'))) render(first);
     else updateCounts();
   } catch (e) {
+    if (e.code === 'AUTH') return;
     $('#syncText').textContent = 'Sync failed';
     if (!state.data) $('#content').innerHTML = `<div class="card empty"><div class="big">Could not load data</div>${esc(e.message || e)}</div>`;
     else if (!silent) toast(e.message || String(e), 'error');
@@ -513,59 +721,117 @@ async function load(silent = false) {
 }
 
 function initChrome() {
-  const d = state.data, admin = isAdmin();
-  $('#userEmail').textContent = admin ? 'Administrator' : 'Visitor';
-  $('#userRole').textContent = admin ? 'Can process job orders' : 'View only';
-  $('#avatar').textContent = admin ? 'AD' : 'V';
-  $('#lnkForm').href = d.formUrl || '#';
-  $('#lnkForm').style.display = d.formUrl ? '' : 'none';
-  $('#lnkSheet').href = d.sheetUrl || '#';
-  $('#lnkSheet').style.display = d.sheetUrl ? '' : 'none';
-  $('#authBtn').innerHTML = admin ? `${icon('logout')}Log out` : `${icon('lock')}Admin login`;
+  const d = state.data, u = state.user || {};
+  $('#userEmail').textContent = u.name || u.email || '';
+  $('#userRole').textContent = isAdmin() ? 'Administrator' : 'Viewer';
+  $('#avatar').textContent = initials(u.name || u.email);
+  $('#lnkForm').href = (d && d.formUrl) || '#';
+  $('#lnkForm').style.display = d && d.formUrl ? '' : 'none';
+  $('#lnkSheet').href = (d && d.sheetUrl) || '#';
+  $('#lnkSheet').style.display = d && d.sheetUrl ? '' : 'none';
+  $('#navUsers').style.display = isAdmin() ? '' : 'none';
+  const pu = (d && d.pendingUsers) || 0;
+  $('#navUsersCount').textContent = pu;
+  $('#navUsersCount').style.display = pu ? '' : 'none';
 }
 
-function setPasscode(code) {
-  state.passcode = code;
-  store.set('jo_passcode', code);
+/* =========================================================================
+   Login / sign-up screen
+   ========================================================================= */
+function showAuth(mode = 'login', notice = '') {
+  document.body.classList.add('logged-out');
+  $('#authLogin').style.display = mode === 'login' ? '' : 'none';
+  $('#authSignup').style.display = mode === 'signup' ? '' : 'none';
+  $$('#auth .err, #auth .ok-msg').forEach((el) => { el.style.display = 'none'; });
+  if (notice) { const n = $(mode === 'login' ? '#loginNotice' : '#signupErr'); n.textContent = notice; n.style.display = 'block'; }
+  if (!LIVE) $('#authPreview').style.display = 'block';
+  if (!state.formUrlLoaded) {
+    state.formUrlLoaded = true;
+    api('publicInfo').then((d) => { if (d.formUrl) { $('#authForm').href = d.formUrl; $('#authForm').style.display = ''; } }).catch(() => {});
+  }
+  setTimeout(() => { const f = $(mode === 'login' ? '#loginEmail' : '#suName'); if (f) f.focus(); }, 50);
 }
 
-/* ---------- Admin login ---------- */
-function openLogin() {
-  $('#loginErr').style.display = 'none';
-  $('#loginInput').value = '';
-  $('#loginModal').classList.add('open');
-  $('#overlay').classList.add('open');
-  setTimeout(() => $('#loginInput').focus(), 50);
+function enterApp(user) {
+  state.user = user;
+  document.body.classList.remove('logged-out');
+  $('#previewBanner').style.display = LIVE ? 'none' : 'block';
+  initChrome();
+  $('#content').innerHTML = `<div class="loading">${icon('spinner', 'spin')}Loading job orders from Google Sheets…</div>`;
+  load();
 }
-function closeLogin() {
-  $('#loginModal').classList.remove('open');
-  if (!$('#drawer').classList.contains('open')) $('#overlay').classList.remove('open');
+
+function sessionEnded(msg) {
+  store.set('jo_token', '');
+  state.token = ''; state.user = null; state.data = null; state.seenRows = null; state.users = null; state.busy = false; state.rendered = false;
+  closeDrawer();
+  state.view = 'dashboard';
+  showAuth('login', msg || 'Please log in again.');
 }
+
 async function doLogin(e) {
   e.preventDefault();
-  const code = $('#loginInput').value.trim();
-  if (!code) return;
-  const btn = $('#loginSubmit');
-  btn.disabled = true; btn.innerHTML = `${icon('spinner', 'spin')}Checking…`;
+  const email = $('#loginEmail').value.trim(), password = $('#loginPassword').value;
+  const err = $('#loginErr'); err.style.display = 'none'; $('#loginNotice').style.display = 'none';
+  if (!email || !password) { err.textContent = 'Please enter your email and password.'; err.style.display = 'block'; return; }
+  const btn = $('#loginBtn');
+  btn.disabled = true; btn.innerHTML = `${icon('spinner', 'spin')}Logging in…`;
   try {
-    await api('login', { passcode: code });
-    setPasscode(code);
-    closeLogin();
-    closeDrawer();
-    await load();
-    toast('Logged in as administrator', 'ok');
-  } catch (err) {
-    $('#loginErr').textContent = err.code === 'AUTH' ? 'Incorrect passcode. Please try again.' : (err.message || String(err));
-    $('#loginErr').style.display = 'block';
+    const res = await api('login', { email, password });
+    state.token = res.token;
+    store.set('jo_token', res.token);
+    $('#loginPassword').value = '';
+    enterApp(res.user);
+    toast(`Welcome, ${res.user.name}!`, 'ok');
+  } catch (ex) {
+    err.textContent = ex.message || String(ex);
+    err.style.display = 'block';
   } finally {
     btn.disabled = false; btn.textContent = 'Log in';
   }
 }
+
+async function doSignup(e) {
+  e.preventDefault();
+  const v = { name: $('#suName').value.trim(), email: $('#suEmail').value.trim(), department: $('#suDept').value, password: $('#suPassword').value };
+  const err = $('#signupErr'); err.style.display = 'none';
+  let msg = '';
+  if (!v.name || !v.email || !v.password) msg = 'Please fill in your name, email and password.';
+  else if (v.password.length < 8) msg = 'Password must be at least 8 characters.';
+  else if (v.password !== $('#suPassword2').value) msg = 'Passwords do not match.';
+  if (msg) { err.textContent = msg; err.style.display = 'block'; return; }
+  const btn = $('#signupBtn');
+  btn.disabled = true; btn.innerHTML = `${icon('spinner', 'spin')}Creating account…`;
+  try {
+    const res = await api('signup', v);
+    $('#authSignupForm').reset();
+    showAuth('login');
+    const ok = $('#loginOk'); ok.textContent = res.message; ok.style.display = 'block';
+    $('#loginEmail').value = v.email;
+  } catch (ex) {
+    err.textContent = ex.message || String(ex);
+    err.style.display = 'block';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create account';
+  }
+}
+
 async function logout() {
-  setPasscode('');
-  closeDrawer();
-  await load();
-  toast('Logged out. You are now in view-only mode.', 'ok');
+  const t = state.token;
+  sessionEnded('');
+  $('#loginNotice').style.display = 'none';
+  try { if (t) await api('logout', { token: t }); } catch (e) { /* ignore */ }
+}
+
+async function boot() {
+  if (!state.token) return showAuth('login');
+  $('#content').innerHTML = `<div class="loading">${icon('spinner', 'spin')}Checking your session…</div>`;
+  try {
+    const res = await api('session');
+    enterApp(res.user);
+  } catch (e) {
+    if (e.code !== 'AUTH') { showAuth('login', e.message || String(e)); }
+  }
 }
 
 function updateCounts() { $('#navPending').textContent = pending().length; }
@@ -574,20 +840,134 @@ function updateCounts() { $('#navPending').textContent = pending().length; }
    Routing
    ========================================================================= */
 function go(view) {
+  if (view === 'users' && !isAdmin()) view = 'dashboard';
   state.view = view;
-  $$('.nav a[data-view]').forEach((a) => a.classList.toggle('active', a.dataset.view === view));
   $('#sidebar').classList.remove('open');
-  render();
+  render(true);
   window.scrollTo(0, 0);
 }
 
-function render() {
+/** animate = play entrance animations (page changes, first load); silent syncs re-render without them */
+function render(animate = false) {
   if (!state.data) return;
   updateCounts();
+  $$('.nav a[data-view]').forEach((a) => a.classList.toggle('active', a.dataset.view === state.view));
   const [t, c] = VIEWS[state.view];
   $('#pageTitle').textContent = t;
   $('#pageCrumb').textContent = c;
-  ({ dashboard: renderDashboard, requests: renderRequests, history: renderHistory })[state.view]();
+  const content = $('#content');
+  content.classList.remove('animate');
+  if (animate) { void content.offsetWidth; content.classList.add('animate'); }
+  ({ dashboard: renderDashboard, requests: renderRequests, history: renderHistory, users: renderUsers })[state.view]();
+  if (animate) { countUp(); clearTimeout(state.animT); state.animT = setTimeout(() => content.classList.remove('animate'), 1600); }
+}
+
+/** Counts KPI numbers up from zero */
+function countUp() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $$('#content .kpi-value[data-n]').forEach((el) => {
+    const n = +el.dataset.n, t0 = performance.now(), dur = 900;
+    if (!n) return;
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(n * e);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    el.textContent = '0';
+    requestAnimationFrame(step);
+  });
+}
+
+/* =========================================================================
+   User Accounts (admin)
+   ========================================================================= */
+async function renderUsers() {
+  const f = state.userFilter;
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="toolbar">
+        <div class="tabs" id="userTabs">${['Pending', 'Approved', 'Rejected', 'Disabled', 'All'].map((s) =>
+          `<button class="tab ${f === s ? 'active' : ''}" data-s="${s}">${s}<span class="n" data-count="${s}"></span></button>`).join('')}</div>
+        <div style="flex:1"></div>
+        <span class="muted-s">${icon('users')}Accounts are stored in the <b>Users</b> tab of your Google Sheet</span>
+      </div>
+      <div id="userTable">${state.users ? '' : `<div class="empty">${icon('spinner', 'spin')}<div style="margin-top:8px">Loading accounts…</div></div>`}</div>
+    </div>`;
+  $$('#userTabs .tab').forEach((b) => b.addEventListener('click', () => {
+    state.userFilter = b.dataset.s;
+    $$('#userTabs .tab').forEach((x) => x.classList.toggle('active', x === b));
+    drawUserTable(true);
+  }));
+  if (state.users) drawUserTable(false);
+  try {
+    const hadTable = !!state.users;
+    state.users = (await api('users')).users;
+    if (state.view === 'users' && $('#userTable')) drawUserTable(!hadTable);
+  } catch (e) {
+    if (e.code !== 'AUTH' && $('#userTable')) $('#userTable').innerHTML = `<div class="empty"><div class="big">Could not load accounts</div>${esc(e.message)}</div>`;
+  }
+}
+
+function drawUserTable(animate) {
+  const all = state.users || [], f = state.userFilter;
+  $$('#userTabs [data-count]').forEach((el) => {
+    const s = el.dataset.count;
+    el.textContent = s === 'All' ? all.length : all.filter((u) => u.status === s).length;
+  });
+  state.data.pendingUsers = all.filter((u) => u.status === 'Pending').length;
+  initChrome();
+  const rows = f === 'All' ? all : all.filter((u) => u.status === f);
+  const me = (state.user.email || '').toLowerCase();
+  const actions = (u) => {
+    if (u.email.toLowerCase() === me) return '<span class="muted-s">This is you</span>';
+    if (u.status === 'Pending') return `<button class="btn btn-sm btn-success" data-ua="approve">${icon('check')}Approve</button><button class="btn btn-sm btn-danger-ghost" data-ua="reject">${icon('x')}Reject</button>`;
+    if (u.status === 'Approved') return `<select class="select select-sm" data-ua="role" aria-label="Role">${['Viewer', 'Admin'].map((r) => `<option ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}</select><button class="btn btn-sm btn-danger-ghost" data-ua="disable">Disable</button>`;
+    return `<button class="btn btn-sm" data-ua="approve">${icon('check')}${u.status === 'Rejected' ? 'Approve' : 'Re-enable'}</button>`;
+  };
+  $('#userTable').innerHTML = rows.length ? `
+    <div class="table-wrap"><table class="t t-static ${animate ? 'rows-in' : ''}">
+      <thead><tr><th>User</th><th>Department</th><th>Role</th><th>Status</th><th>Requested</th><th>Last login</th><th style="text-align:right">Actions</th></tr></thead>
+      <tbody>${rows.map((u) => `<tr data-email="${esc(u.email)}">
+        <td><div class="who"><span class="avatar sm">${esc(initials(u.name || u.email))}</span><div><div class="primary">${esc(u.name)}</div><div class="muted">${esc(u.email)}</div></div></div></td>
+        <td>${esc(u.department) || '—'}</td>
+        <td><span class="role-badge ${u.role === 'Admin' ? 'admin' : ''}">${esc(u.role)}</span></td>
+        <td><span class="chip us-${slug(u.status)}">${esc(u.status)}</span></td>
+        <td class="nowrap">${fmtDT(u.requestedAt)}</td>
+        <td class="nowrap muted" style="margin:0">${u.lastLogin ? ago(u.lastLogin) : 'Never'}</td>
+        <td><div class="row-actions">${actions(u)}</div></td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+    <div class="table-foot">${rows.length} account${rows.length === 1 ? '' : 's'} · approved users can log in; admins can also process job orders and manage accounts</div>`
+    : `<div class="empty"><div class="big">${f === 'Pending' ? 'No accounts waiting for approval' : 'No accounts here'}</div>${f === 'Pending' ? 'New sign-ups will appear here for you to approve.' : ''}</div>`;
+
+  $$('#userTable [data-ua]').forEach((el) => {
+    const ev = el.tagName === 'SELECT' ? 'change' : 'click';
+    el.addEventListener(ev, () => userAction(el.closest('tr').dataset.email, el.dataset.ua, el));
+  });
+}
+
+async function userAction(email, act, el) {
+  const u = state.users.find((x) => x.email === email);
+  const change = { approve: { status: 'Approved' }, reject: { status: 'Rejected' }, disable: { status: 'Disabled' }, role: { role: el.value } }[act];
+  if (act === 'disable' && !window.confirm(`Disable ${u.name}'s account? They will be logged out and won't be able to log in.`)) return;
+  if (act === 'role' && el.value === 'Admin' && !window.confirm(`Make ${u.name} an administrator? Admins can process job orders and manage accounts.`)) { el.value = u.role; return; }
+  const row = el.closest('tr');
+  row.classList.add('busy');
+  try {
+    const res = await api('updateUser', { email, ...change });
+    Object.assign(u, res.user);
+    const msg = {
+      approve: `${u.name} approved. They have been notified by email.`, reject: `${u.name}'s request was rejected.`,
+      disable: `${u.name}'s account was disabled.`, role: `${u.name} is now ${u.role === 'Admin' ? 'an Admin' : 'a Viewer'}.`,
+    }[act];
+    row.classList.add('row-out');
+    setTimeout(() => drawUserTable(false), act === 'role' ? 0 : 280);
+    toast(msg, 'ok');
+  } catch (e) {
+    row.classList.remove('busy');
+    if (act === 'role') el.value = u.role;
+    if (e.code !== 'AUTH') toast(e.message || String(e), 'error');
+  }
 }
 
 /* =========================================================================
@@ -609,7 +989,7 @@ function renderDashboard() {
   const kpi = (label, value, foot, ic, bg, fg, view) => `
     <div class="card kpi" data-go="${view}">
       <div class="kpi-top"><span class="kpi-label">${label}</span><span class="kpi-icon" style="background:${bg};color:${fg}">${icon(ic)}</span></div>
-      <div class="kpi-value">${value}</div>
+      <div class="kpi-value" data-n="${value}">${value}</div>
       <div class="kpi-foot">${foot}</div>
     </div>`;
 
@@ -693,7 +1073,7 @@ function drawTrend() {
     const cx = pl + step * i + step / 2, bx = cx - bw / 2;
     if (x.v > 0) {
       const by = y(x.v), h = pt + ph - by, r = Math.min(4, h, bw / 2);
-      s += `<path d="M${bx},${by + h}V${by + r}Q${bx},${by} ${bx + r},${by}H${bx + bw - r}Q${bx + bw},${by} ${bx + bw},${by + r}V${by + h}Z" fill="var(--series-1)"/>`;
+      s += `<path d="M${bx},${by + h}V${by + r}Q${bx},${by} ${bx + r},${by}H${bx + bw - r}Q${bx + bw},${by} ${bx + bw},${by + r}V${by + h}Z" fill="var(--series-1)" class="bar" style="animation-delay:${i * 40}ms"/>`;
     }
     if (i % 2 === 1 || i === 13) {
       const lbl = i === 13 ? 'Today' : x.d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -863,7 +1243,7 @@ function openDrawer(row) {
   const kv = (k, v, full) => `<div class="${full ? 'full' : ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
   const admin = isAdmin();
   const visitorSection = `
-      <div class="viewonly">${icon('eye')}<span>You are viewing in <b>view-only mode</b>. Log in as admin to process or update this job order.</span></div>
+      <div class="viewonly">${icon('eye')}<span>You have <b>view-only</b> access. Only administrators can process or update job orders.</span></div>
       ${update ? `<div class="section-t">Processing details</div>
       <div class="autofill"><div class="kv">
         ${kv('Job Order No.', `<span class="mono">${esc(r.joNumber)}</span>`)}
@@ -926,7 +1306,7 @@ function openDrawer(row) {
     <div class="drawer-f" id="drawerFoot">
       ${admin ? `<button class="btn" data-close>Cancel</button>
       <button class="btn btn-primary" id="submitBtn">${icon('send')}${update ? 'Update Job Order' : 'Submit Job Order'}</button>`
-      : `<button class="btn" data-close>Close</button><button class="btn btn-primary" data-login>${icon('lock')}Admin login to process</button>`}
+      : `<button class="btn" data-close>Close</button>`}
     </div>`;
 
   if (admin) {
@@ -993,8 +1373,7 @@ async function submitJobOrder() {
     render();
     toast(`${res.request.joNumber} saved to Google Sheets`, 'ok');
   } catch (e) {
-    if (e.code === 'AUTH') { setPasscode(''); initChrome(); }
-    errBox.textContent = e.code === 'AUTH' ? 'Your admin session expired or the passcode changed. Please log in again.' : (e.message || String(e));
+    errBox.textContent = e.message || String(e);
     errBox.style.display = 'block';
     btn.disabled = false;
     btn.innerHTML = `${icon('send')}Try again`;
@@ -1065,18 +1444,18 @@ document.addEventListener('click', (e) => {
   const row = e.target.closest('tr[data-row]');
   if (row) { openDrawer(row.dataset.row); return; }
 });
-$('#overlay').addEventListener('click', () => { closeLogin(); closeDrawer(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('#loginModal').classList.contains('open')) closeLogin(); else closeDrawer(); } });
+$('#overlay').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
 $('#refreshBtn').addEventListener('click', () => load());
-$('#authBtn').addEventListener('click', () => (isAdmin() ? logout() : openLogin()));
-$('#loginModal').addEventListener('submit', doLogin);
-$('#loginCancel').addEventListener('click', closeLogin);
-document.addEventListener('click', (e) => { if (e.target.closest('[data-login]')) openLogin(); });
+$('#logoutBtn').addEventListener('click', logout);
+$('#authLoginForm').addEventListener('submit', doLogin);
+$('#authSignupForm').addEventListener('submit', doSignup);
+document.addEventListener('click', (e) => { const a = e.target.closest('[data-auth]'); if (a) { e.preventDefault(); showAuth(a.dataset.auth); } });
 $('#menuBtn').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => state.view === 'dashboard' && drawTrend(), 120); });
 
 // Auto-sync every 30 seconds so new Google Form submissions show up on their own
-setInterval(() => { if (!document.hidden && !state.busy) load(true); }, 30000);
+setInterval(() => { if (!document.hidden && !state.busy && state.user) load(true); }, 30000);
 
 /* =========================================================================
    Preview-mode sample data (used only when opened outside Apps Script)
@@ -1136,37 +1515,83 @@ const Mock = (() => {
     return r;
   });
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const mask = (r) => ({ ...r, email: r.email.charAt(0) + '***' + r.email.slice(r.email.indexOf('@')),
-    contact: r.contact.replace(/\d(?=(?:\D*\d){3})/g, '•'), processedBy: r.processedBy ? 'Admin' : '' });
-  const PASS = 'demo';
+  // Preview accounts (password for all: demo1234)
+  const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
+  const users = [
+    { email: 'admin@example.com', name: 'Demo Admin', department: 'Administration', role: 'Admin', status: 'Approved', requestedAt: ago(400), approvedBy: '', approvedAt: ago(399), lastLogin: ago(20) },
+    { email: 'viewer@example.com', name: 'Demo Viewer', department: 'Operations', role: 'Viewer', status: 'Approved', requestedAt: ago(300), approvedBy: 'admin@example.com', approvedAt: ago(290), lastLogin: ago(50) },
+    { email: 'carlo.reyes@example.com', name: 'Carlo Reyes', department: 'Engineering', role: 'Viewer', status: 'Pending', requestedAt: ago(3), approvedBy: '', approvedAt: '', lastLogin: '' },
+    { email: 'bea.santos@example.com', name: 'Bea Santos', department: 'Finance', role: 'Viewer', status: 'Pending', requestedAt: ago(26), approvedBy: '', approvedAt: '', lastLogin: '' },
+    { email: 'mark.lim@example.com', name: 'Mark Lim', department: 'Procurement', role: 'Viewer', status: 'Rejected', requestedAt: ago(120), approvedBy: '', approvedAt: '', lastLogin: '' },
+  ];
+  const passwords = Object.fromEntries(users.map((u) => [u.email, 'demo1234']));
+  const sessions = {};
+  const PASSWORD_MIN = 8;
+  const err = (error, code = '') => ({ ok: false, code, error });
   return {
     async handle(b) {
-      await wait(b.action === 'process' ? 1200 : 350);
-      const admin = b.passcode === PASS;
-      if (b.passcode && !admin) return { ok: false, code: 'AUTH', error: 'Incorrect passcode.' };
-      if (b.action === 'data') {
-        return { ok: true, data: { admin, requests: admin ? requests.map((r) => ({ ...r })) : requests.map(mask), personnel, options: OPTIONS,
-          formUrl: '#', sheetUrl: admin ? '#' : '', serverTime: new Date().toISOString() } };
+      await wait(b.action === 'process' ? 1200 : b.action === 'login' || b.action === 'signup' ? 700 : 350);
+      const find = (e) => users.find((u) => u.email === String(e || '').trim().toLowerCase());
+      if (b.action === 'publicInfo') return { ok: true, data: { formUrl: '#' } };
+      if (b.action === 'signup') {
+        const email = String(b.email || '').trim().toLowerCase();
+        if (!b.name) return err('Please enter your full name.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Please enter a valid email address.');
+        if (String(b.password || '').length < PASSWORD_MIN) return err('Password must be at least 8 characters.');
+        if (find(email)) return err('An account with this email already exists.');
+        users.push({ email, name: b.name, department: b.department, role: 'Viewer', status: 'Pending', requestedAt: new Date().toISOString(), approvedBy: '', approvedAt: '', lastLogin: '' });
+        passwords[email] = b.password;
+        return { ok: true, data: { message: 'Account created. An administrator needs to approve it before you can log in.' } };
       }
-      if (!admin) return { ok: false, code: 'AUTH', error: 'Incorrect admin passcode.' };
-      if (b.action === 'login') return { ok: true };
+      if (b.action === 'login') {
+        const u = find(b.email);
+        if (!u || passwords[u.email] !== b.password) return err('Incorrect email or password.', 'LOGIN');
+        if (u.status === 'Pending') return err('Your account is waiting for administrator approval.', 'PENDING');
+        if (u.status !== 'Approved') return err(`Your account has been ${u.status.toLowerCase()}. Please contact an administrator.`, 'BLOCKED');
+        const token = 'tok-' + Math.random().toString(36).slice(2);
+        sessions[token] = u.email;
+        u.lastLogin = new Date().toISOString();
+        return { ok: true, data: { token, user: { ...u } } };
+      }
+      if (b.action === 'logout') { delete sessions[b.token]; return { ok: true, data: {} }; }
+      const me = find(sessions[b.token]);
+      if (!me || me.status !== 'Approved') return err('Your session has expired. Please log in again.', 'AUTH');
+      const admin = me.role === 'Admin';
+      if (b.action === 'session') return { ok: true, data: { user: { ...me } } };
+      if (b.action === 'data') {
+        return { ok: true, data: { user: { ...me }, admin, pendingUsers: admin ? users.filter((u) => u.status === 'Pending').length : 0,
+          requests: requests.map((r) => ({ ...r })), personnel, options: OPTIONS, formUrl: '#', sheetUrl: admin ? '#' : '', serverTime: new Date().toISOString() } };
+      }
+      if (!admin) return err('Only administrators can do this.', 'FORBIDDEN');
+      if (b.action === 'users') return { ok: true, data: { users: users.map((u) => ({ ...u })) } };
+      if (b.action === 'updateUser') {
+        const u = find(b.email);
+        if (!u) return err('User not found.');
+        if (u.email === me.email && ((b.status && b.status !== 'Approved') || (b.role && b.role !== 'Admin'))) return err('You cannot disable or demote your own account.');
+        if (b.role) u.role = b.role;
+        if (b.status) {
+          if (b.status === 'Approved' && u.status !== 'Approved') { u.approvedBy = me.email; u.approvedAt = new Date().toISOString(); }
+          u.status = b.status;
+        }
+        return { ok: true, data: { user: { ...u } } };
+      }
       if (b.action === 'process') {
         const p = b.payload;
         const r = requests.find((x) => x.row === p.row);
         if (!r.joNumber) r.joNumber = `JO-${year}-${String(++jo).padStart(4, '0')}`;
         Object.assign(r, {
           status: p.status, priority: p.priority, scheduledDate: p.scheduledDate, targetDate: p.targetDate, personnel: p.personnel,
-          remarks: p.remarks, processedBy: 'admin@example.com', processedAt: new Date().toISOString(),
+          remarks: p.remarks, processedBy: me.email, processedAt: new Date().toISOString(),
           emailSent: p.sendEmail ? 'Sent (preview)' : 'Not sent',
         });
         return { ok: true, data: { request: { ...r }, emailSent: p.sendEmail, emailMessage: p.sendEmail ? 'Sent (preview)' : 'Not sent' } };
       }
-      return { ok: false, error: 'Unknown action.' };
+      return err('Unknown action.');
     },
   };
 })();
 
-load();
+boot();
 </script>
 </body>
 </html>
