@@ -14,9 +14,9 @@ A web dashboard for job order requests, built as a capstone project.
 
 People need an account to see the dashboard.
 
-1. A new user clicks **Create account** on the login page. The account starts as **Pending**.
+1. A new user clicks **Create account** on the login page and picks a **username**. The account starts as **Pending**.
 2. An admin opens **User Accounts** and clicks **Approve** or **Reject**. The user gets an email either way.
-3. Approved users can log in. Sessions last 6 hours.
+3. Approved users log in with their **username or email**. Sessions last 6 hours.
 
 | Role | Can do |
 |---|---|
@@ -24,6 +24,9 @@ People need an account to see the dashboard.
 | **Admin** | Everything a Viewer can do, plus process and update job orders (which sends emails), approve or reject accounts, change roles, and disable accounts |
 
 Accounts are stored in the **Users** tab of the Google Sheet. Passwords are stored as salted hashes, never as plain text. Admins get an email when someone new signs up.
+
+## Dark mode
+The moon button in the top bar (and on the login page) switches to dark mode with a thunderstorm effect: a lightning strike, rain, a screen shake and a thunder sound. The sun button switches back. The choice is remembered on that device.
 
 ## How it works
 
@@ -37,7 +40,7 @@ Vercel (index.html)  ──fetch──►  Google Apps Script Web App (Code.gs) 
 | `index.html` | The whole website: login and sign-up, dashboard, job requests, process form, history and user accounts |
 | `apps-script/Code.gs` | The backend API. It reads and updates the Sheet, sends emails, handles accounts and sessions, and creates the Google Form and dummy data on first setup |
 
-If `API_URL` in `index.html` is left empty, the site runs in **preview mode** with sample data. To log in to the preview, use `admin@example.com` or `viewer@example.com` with the password `demo1234`.
+If `API_URL` in `index.html` is left empty, the site runs in **preview mode** with sample data. To log in to the preview, use the username `admin` or `viewer` with the password `demo1234`.
 
 ---
 

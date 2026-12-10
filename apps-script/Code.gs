@@ -74,8 +74,8 @@ const OPTIONS = {
 //
 // All calls are POST with a JSON body {action, token, ...}:
 //   publicInfo                       -> form link (for the login page)
-//   signup  {name,email,department,password}
-//   login   {email,password}         -> {token, user}
+//   signup  {name,username,email,department,password}
+//   login   {login,password}         -> {token, user}   (login = username or email)
 //   session {token}                  -> {user} if the session is still valid
 //   logout  {token}
 //   data    {token}                  -> dashboard data (any approved user)
@@ -89,7 +89,7 @@ const OPTIONS = {
 
 const SESSION_HOURS = 6;
 const USER_FIELDS = ['Email', 'Name', 'Department', 'Role', 'Status', 'Requested At',
-  'Approved By', 'Approved At', 'Last Login', 'Password Hash', 'Salt'];
+  'Approved By', 'Approved At', 'Last Login', 'Password Hash', 'Salt', 'Username'];
 const ROLES = ['Viewer', 'Admin'];
 const USER_STATUSES = ['Pending', 'Approved', 'Rejected', 'Disabled'];
 
@@ -115,7 +115,7 @@ function handle_(b) {
       case 'signup':
         return { ok: true, data: signup_(b) };
       case 'login':
-        return { ok: true, data: login_(b.email, b.password) };
+        return { ok: true, data: login_(b.login || b.email, b.password) };
       case 'session':
         return { ok: true, data: { user: requireUser_(b.token) } };
       case 'logout':
@@ -164,6 +164,10 @@ function getUsersSheet_() {
     sh.setColumnWidth(1, 220);
     sh.hideColumns(USER_FIELDS.indexOf('Password Hash') + 1, 2);
   }
+  const uCol = USER_FIELDS.indexOf('Username') + 1;
+  if (sh.getRange(1, uCol).getValue() !== 'Username') {
+    sh.getRange(1, uCol).setValue('Username').setFontWeight('bold').setBackground('#e8f0fe');
+  }
   return sh;
 }
 
@@ -190,12 +194,20 @@ function findUser_(email) {
   return readUsers_().filter(function (u) { return normEmail_(u.Email) === email; })[0] || null;
 }
 
+/** Finds a user by username or email. */
+function findLogin_(login) {
+  const key = normEmail_(login);
+  return readUsers_().filter(function (u) {
+    return normEmail_(u.Email) === key || normEmail_(u.Username) === key;
+  })[0] || null;
+}
+
 function normEmail_(s) { return String(s || '').trim().toLowerCase(); }
 
 function publicUser_(u) {
   const iso = function (d) { return d instanceof Date ? d.toISOString() : (d || ''); };
   return {
-    email: u.Email, name: u.Name, department: u.Department, role: u.Role || 'Viewer', status: u.Status || 'Pending',
+    email: u.Email, username: u.Username || String(u.Email).split('@')[0], name: u.Name, department: u.Department, role: u.Role || 'Viewer', status: u.Status || 'Pending',
     requestedAt: iso(u['Requested At']), approvedBy: u['Approved By'] || '', approvedAt: iso(u['Approved At']),
     lastLogin: iso(u['Last Login']),
   };
@@ -211,10 +223,12 @@ function hashPassword_(password, salt) {
 
 function signup_(b) {
   const name = String(b.name || '').trim();
+  const username = String(b.username || '').trim();
   const email = normEmail_(b.email);
   const department = String(b.department || '').trim();
   const password = String(b.password || '');
   if (!name) fail_('Please enter your full name.');
+  if (!/^[A-Za-z0-9._]{3,20}$/.test(username)) fail_('Username must be 3-20 characters: letters, numbers, dots or underscores.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail_('Please enter a valid email address.');
   if (password.length < 8) fail_('Password must be at least 8 characters.');
 
@@ -222,24 +236,25 @@ function signup_(b) {
   lock.waitLock(20000);
   try {
     if (findUser_(email)) fail_('An account with this email already exists.');
+    if (findLogin_(username)) fail_('That username is already taken.');
     const salt = Utilities.getUuid();
     const row = {};
-    row['Email'] = email; row['Name'] = name; row['Department'] = department;
+    row['Email'] = email; row['Username'] = username; row['Name'] = name; row['Department'] = department;
     row['Role'] = 'Viewer'; row['Status'] = 'Pending'; row['Requested At'] = new Date();
     row['Password Hash'] = hashPassword_(password, salt); row['Salt'] = salt;
     getUsersSheet_().appendRow(USER_FIELDS.map(function (f) { return row[f] !== undefined ? row[f] : ''; }));
   } finally {
     lock.releaseLock();
   }
-  notifyAdminsOfSignup_(name, email, department);
+  notifyAdminsOfSignup_(name + ' (@' + username + ')', email, department);
   return { message: 'Account created. An administrator needs to approve it before you can log in.' };
 }
 
-function login_(email, password) {
-  const u = findUser_(email);
+function login_(login, password) {
+  const u = findLogin_(login);
   if (!u || hashPassword_(String(password || ''), String(u.Salt)) !== u['Password Hash']) {
     Utilities.sleep(1200); // slows down password guessing
-    fail_('Incorrect email or password.', 'LOGIN');
+    fail_('Incorrect username/email or password.', 'LOGIN');
   }
   if (u.Status === 'Pending') fail_('Your account is waiting for administrator approval.', 'PENDING');
   if (u.Status !== 'Approved') fail_('Your account has been ' + String(u.Status || 'disabled').toLowerCase() + '. Please contact an administrator.', 'BLOCKED');
@@ -320,7 +335,7 @@ function sendAccountEmail_(u) {
     htmlBody: emailShell_(approved ? 'Your account has been approved' : 'Your account request was not approved',
       '<p style="margin:0 0 12px">Hi ' + esc_(u.Name) + ',</p>' +
       (approved
-        ? '<p style="margin:0">You can now log in to the ' + APP.SYSTEM_NAME + ' with your email and password. Your role: <b>' + esc_(u.Role) + '</b>.</p>'
+        ? '<p style="margin:0">You can now log in to the ' + APP.SYSTEM_NAME + ' with your username <b>' + esc_(u.Username || u.Email) + '</b> and your password. Your role: <b>' + esc_(u.Role) + '</b>.</p>'
         : '<p style="margin:0">An administrator did not approve your account request. Please contact your administrator if you think this is a mistake.</p>')),
     name: APP.EMAIL_SENDER_NAME,
   });
