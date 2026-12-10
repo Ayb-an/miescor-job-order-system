@@ -364,7 +364,7 @@
    CONFIG: paste your Apps Script Web app URL here (ends with /exec).
    Leave it empty to run in preview mode with sample data.
    ========================================================================= */
-const API_URL = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzojv08I6Fm0RZ-9fJWkSn7zk3blDPrEVL-ms4SkQcw2E8sVQ0l3kMXZVhZM1CEG8Tfyw/exec';
 
 /* =========================================================================
    Icons
@@ -425,11 +425,18 @@ async function api(action, extra = {}) {
   let res;
   if (!LIVE) {
     res = await Mock.handle(body);
-  } else if (action === 'data' && !body.passcode) {
-    res = await (await fetch(API_URL + '?action=data')).json();
   } else {
-    // text/plain avoids a CORS preflight, which Apps Script does not support
-    res = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
+    let text;
+    try {
+      // Always POST: Apps Script returns clean JSON for it. text/plain avoids a CORS preflight.
+      const resp = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+      text = await resp.text();
+    } catch (e) {
+      throw new ApiError('Cannot reach the Google Apps Script backend. Make sure the Web app deployment is set to "Who has access: Anyone".', 'NETWORK');
+    }
+    try { res = JSON.parse(text); } catch (e) {
+      throw new ApiError('The backend did not return data. Check that the Apps Script Web app is deployed with "Who has access: Anyone" and that API_URL is correct.', 'BAD_RESPONSE');
+    }
   }
   if (!res.ok) throw new ApiError(res.error || 'Request failed', res.code);
   return res.data;
