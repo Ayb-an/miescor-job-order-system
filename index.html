@@ -137,6 +137,8 @@
 
   .grid-2 { display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; margin-bottom: 18px; }
   .grid-2b { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
+  .kpis > *, .grid-2 > *, .grid-2b > * { min-width: 0; }
+  .card-b { overflow-x: auto; }
 
   /* ---------- Charts ---------- */
   .chart { width: 100%; height: 230px; position: relative; }
@@ -288,7 +290,8 @@
   /* ---------- Responsive ---------- */
   @media (max-width: 1100px) {
     .kpis { grid-template-columns: repeat(2, 1fr); }
-    .grid-2, .grid-2b { grid-template-columns: 1fr; }
+    .grid-2, .grid-2b { grid-template-columns: minmax(0, 1fr); }
+    .hbar { grid-template-columns: 100px minmax(0, 1fr) 24px; gap: 8px; }
   }
   @media (max-width: 860px) {
     .sidebar { position: fixed; left: 0; z-index: 60; transform: translateX(-100%); transition: transform .2s; }
@@ -463,7 +466,13 @@
     .auth { grid-template-columns: 1fr; }
     .auth-art { display: none; }
     .auth-card .two { grid-template-columns: 1fr; }
+    .auth-panel { justify-content: flex-start; padding: 18px 16px 32px; }
+    .auth-panel .auth-mobile-brand { display: flex; align-self: stretch; margin: 0 52px 22px 0; min-height: 40px; }
+    .auth-theme { top: 18px; right: 16px; }
   }
+  .auth-mobile-brand { display: none; }
+  .auth-mobile-brand .brand-name { color: var(--text); font-weight: 700; }
+  .auth-mobile-brand .brand-sub { color: var(--text-3); font-size: 12px; }
 
   /* =====================================================================
      User Accounts page
@@ -676,6 +685,7 @@
     </div>
   </div>
   <div class="auth-panel" style="position:relative">
+    <div class="brand-mark auth-mobile-brand"><div class="brand-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 10h-6.5z"/></svg></div><div><div class="brand-name">MIESCOR</div><div class="brand-sub">Job Order Automation System</div></div></div>
     <button class="btn icon-btn theme-btn auth-theme" title="Switch to dark mode" aria-label="Switch to dark mode"><svg class="i moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="i sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
     <div class="auth-card" id="authLogin">
       <h3>Welcome back</h3>
