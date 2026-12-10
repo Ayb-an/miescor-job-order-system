@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIESCOR | Job Order Automation System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --brand: #0b2545;
+    --brand-2: #13315c;
+    --accent: #f39c32;
+    --primary: #1e5bd8;
+    --primary-hover: #1749b3;
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --border: #e4e8ef;
+    --border-strong: #d3d9e3;
+    --text: #111827;
+    --text-2: #4b5563;
+    --text-3: #6b7280;
+    --series-1: #257de0;
+    --grid: #eceff4;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+    --shadow-lg: 0 20px 40px -12px rgba(16,24,40,.25);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px; color: var(--text); background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* ---------- Layout ---------- */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 252px; flex: none; background: var(--brand); color: #c9d4e5;
+    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+  }
+  .brand { padding: 22px 22px 18px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .brand-mark { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 36px; height: 36px; border-radius: 9px; background: var(--accent);
+    display: grid; place-items: center; color: var(--brand); font-weight: 800; font-size: 15px;
+  }
+  .brand-name { color: #fff; font-weight: 700; font-size: 17px; letter-spacing: .6px; }
+  .brand-sub { font-size: 11.5px; color: #93a4c0; margin-top: 2px; }
+  .nav { padding: 14px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .nav-label { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: #6f83a5; padding: 12px 12px 6px; }
+  .nav a {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px;
+    color: #c9d4e5; text-decoration: none; cursor: pointer; font-weight: 500;
+  }
+  .nav a:hover { background: rgba(255,255,255,.06); color: #fff; }
+  .nav a.active { background: rgba(255,255,255,.1); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+  .nav .count {
+    margin-left: auto; background: var(--accent); color: var(--brand); font-size: 11.5px; font-weight: 700;
+    border-radius: 999px; padding: 1px 8px; min-width: 22px; text-align: center;
+  }
+  .sidebar-foot { margin-top: auto; padding: 16px 22px 20px; border-top: 1px solid rgba(255,255,255,.08); font-size: 12px; }
+  .user { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--brand-2); color: #fff;
+    display: grid; place-items: center; font-weight: 600; font-size: 13px; flex: none;
+  }
+  .user-email { color: #fff; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    height: 68px; background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px; padding: 0 28px; position: sticky; top: 0; z-index: 5;
+  }
+  .topbar h1 { font-size: 18px; margin: 0; font-weight: 700; }
+  .crumb { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .topbar .spacer { flex: 1; }
+  .sync { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-3); }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #0aac23; box-shadow: 0 0 0 3px rgba(10,172,35,.15); }
+  .topbar .menu-btn { display: none; }
+  .content { padding: 26px 28px 40px; max-width: 1360px; width: 100%; }
+
+  .preview-banner {
+    background: #fff7e6; color: #8a5300; border-bottom: 1px solid #f6dfb3;
+    padding: 8px 28px; font-size: 12.5px; display: none;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px;
+    border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface);
+    font-weight: 600; font-size: 13.5px; cursor: pointer; white-space: nowrap; text-decoration: none; color: var(--text);
+  }
+  .btn:hover { background: #f8fafc; }
+  .btn svg.i { width: 16px; height: 16px; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary:disabled { opacity: .6; cursor: progress; }
+  .btn-sm { height: 32px; padding: 0 11px; font-size: 12.5px; }
+  .btn-ghost { border-color: transparent; background: transparent; }
+  .icon-btn { width: 38px; padding: 0; justify-content: center; }
+  .spin { animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- Cards ---------- */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card-h { display: flex; align-items: center; gap: 12px; padding: 18px 20px 4px; }
+  .card-h h2 { font-size: 15px; margin: 0; font-weight: 650; }
+  .card-h .sub { font-size: 12.5px; color: var(--text-3); margin-top: 3px; }
+  .card-h .spacer { flex: 1; }
+  .card-b { padding: 14px 20px 20px; }
+
+  .welcome { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
+  .welcome h2 { margin: 0; font-size: 22px; font-weight: 700; }
+  .welcome p { margin: 4px 0 0; color: var(--text-3); }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+  .kpi { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: border-color .15s, transform .15s; }
+  .kpi:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; }
+  .kpi-label { font-size: 13px; color: var(--text-2); font-weight: 500; }
+  .kpi-icon { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; }
+  .kpi-value { font-size: 30px; font-weight: 700; letter-spacing: -.5px; line-height: 1; }
+  .kpi-foot { font-size: 12.5px; color: var(--text-3); }
+  .kpi-foot b { color: var(--text); font-weight: 600; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; margin-bottom: 18px; }
+  .grid-2b { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
+
+  /* ---------- Charts ---------- */
+  .chart { width: 100%; height: 230px; position: relative; }
+  .chart svg { display: block; }
+  .chart .axis-text { font-size: 11px; fill: var(--text-3); }
+  .hbars { display: flex; flex-direction: column; gap: 4px; }
+  .hbar { display: grid; grid-template-columns: 132px 1fr 28px; align-items: center; gap: 10px; padding: 6px 0; cursor: default; border-radius: 6px; }
+  .hbar:hover { background: #f7f9fc; }
+  .hbar-label { font-size: 12.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hbar-track { height: 12px; position: relative; }
+  .hbar-fill { height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .hbar-val { font-size: 12.5px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .tip {
+    position: fixed; z-index: 100; pointer-events: none; background: #111827; color: #fff;
+    border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: var(--shadow-lg); display: none; min-width: 110px;
+  }
+  .tip .tv { font-weight: 700; font-size: 13px; }
+  .tip .tl { color: #cbd5e1; margin-top: 2px; }
+
+  /* ---------- Tables ---------- */
+  .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .search { position: relative; flex: 1; min-width: 220px; max-width: 360px; }
+  .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-3); width: 16px; height: 16px; }
+  .search input { width: 100%; height: 38px; border: 1px solid var(--border-strong); border-radius: 8px; padding: 0 12px 0 34px; background: #fff; }
+  .search input:focus, .field input:focus, .field select:focus, .field textarea:focus, .select:focus {
+    outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30,91,216,.15);
+  }
+  .select { height: 38px; border: 1px solid var(--border-strong); border-radius: 8px; padding: 0 30px 0 12px; background: #fff; cursor: pointer; }
+  .tabs { display: flex; gap: 4px; background: #eef1f6; padding: 4px; border-radius: 9px; flex-wrap: wrap; }
+  .tab { border: 0; background: transparent; padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+  .tab.active { background: #fff; color: var(--text); box-shadow: var(--shadow); }
+  .tab .n { color: var(--text-3); font-weight: 500; margin-left: 4px; }
+  .table-wrap { overflow-x: auto; }
+  table.t { width: 100%; border-collapse: collapse; }
+  .t th {
+    text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-3);
+    font-weight: 600; padding: 11px 16px; background: #f9fafc; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  .t td { padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .t tbody tr { cursor: pointer; transition: background .1s; }
+  .t tbody tr:hover { background: #f7f9fd; }
+  .t tbody tr:last-child td { border-bottom: 0; }
+  .t .primary { font-weight: 600; }
+  .t .muted { color: var(--text-3); font-size: 12.5px; margin-top: 2px; }
+  .t .nowrap { white-space: nowrap; }
+  .desc-cell { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+  .mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 12.5px; }
+  .empty { padding: 48px 20px; text-align: center; color: var(--text-3); }
+  .empty .big { font-size: 15px; color: var(--text); font-weight: 600; margin-bottom: 4px; }
+  .table-foot { padding: 12px 20px; font-size: 12.5px; color: var(--text-3); border-top: 1px solid var(--border); }
+
+  /* ---------- Chips ---------- */
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .s-pending { background: #fff4e0; color: #8f5200; }
+  .s-approved { background: #e6efff; color: #1d4cb5; }
+  .s-inprogress { background: #efeaff; color: #5435c0; }
+  .s-completed { background: #e3f6e8; color: #136b2c; }
+  .s-onhold { background: #eef0f3; color: #4b5563; }
+  .s-rejected { background: #fdeaea; color: #b02121; }
+  .u-low { background: #eef0f3; color: #4b5563; }
+  .u-medium { background: #e6efff; color: #1d4cb5; }
+  .u-high { background: #fff0e3; color: #a24a00; }
+  .u-critical { background: #fdeaea; color: #b02121; }
+  .new-badge { display: inline-block; background: var(--accent); color: var(--brand); font-size: 10px; font-weight: 800; border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 1px; letter-spacing: .4px; }
+  .email-ok { color: #136b2c; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; }
+  .email-no { color: var(--text-3); font-size: 12.5px; }
+  .email-fail { color: #b02121; font-size: 12.5px; }
+
+  /* ---------- Drawer ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; height: 100vh; width: min(720px, 100vw); background: var(--surface); z-index: 50;
+    box-shadow: var(--shadow-lg); transform: translateX(100%); transition: transform .25s ease; display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: none; }
+  .drawer-h { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 14px; }
+  .drawer-h h3 { margin: 0; font-size: 18px; }
+  .drawer-h .meta { font-size: 12.5px; color: var(--text-3); margin-top: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .drawer-b { padding: 20px 24px 28px; overflow-y: auto; flex: 1; }
+  .drawer-f { padding: 14px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; background: #fafbfd; align-items: center; }
+  .section-t { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-2); }
+  .section-t .tag { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 11.5px; color: #136b2c; background: #e3f6e8; padding: 2px 8px; border-radius: 999px; display: inline-flex; gap: 5px; align-items: center; }
+  .section-t .tag svg { width: 12px; height: 12px; }
+  .autofill { background: #f8fafd; border: 1px solid var(--border); border-radius: 10px; padding: 4px 16px; margin-bottom: 24px; }
+  .kv { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 20px; }
+  .kv > div { padding: 11px 0; border-bottom: 1px dashed var(--border); }
+  .kv > div.full { grid-column: 1 / -1; }
+  .kv > div:nth-last-child(1) { border-bottom: 0; }
+  .kv .k { font-size: 11.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: .4px; font-weight: 600; }
+  .kv .v { margin-top: 3px; font-weight: 500; word-break: break-word; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+  .field label .req { color: #c62828; }
+  .field input, .field select, .field textarea {
+    border: 1px solid var(--border-strong); border-radius: 8px; padding: 9px 12px; background: #fff; min-height: 40px;
+  }
+  .field textarea { resize: vertical; min-height: 90px; }
+  .field input[readonly] { background: #f3f5f9; color: var(--text-2); }
+  .field .hint { font-size: 12px; color: var(--text-3); }
+  .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: #d93025; }
+  .check { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafd; cursor: pointer; }
+  .check input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--primary); }
+  .err { background: #fdeaea; color: #8f1d1d; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 16px; display: none; }
+
+  .success { text-align: center; padding: 36px 10px 10px; }
+  .success-icon { width: 64px; height: 64px; border-radius: 50%; background: #e3f6e8; color: #0b8a22; display: grid; place-items: center; margin: 0 auto 16px; }
+  .success-icon svg { width: 30px; height: 30px; }
+  .success h3 { margin: 0 0 6px; font-size: 20px; }
+  .steps { max-width: 440px; margin: 24px auto 0; text-align: left; display: flex; flex-direction: column; gap: 10px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; }
+  .step .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #e3f6e8; color: #0b8a22; }
+  .step .ic.warn { background: #fff4e0; color: #8f5200; }
+  .step .ic svg { width: 14px; height: 14px; }
+  .step b { display: block; font-size: 13.5px; }
+  .step span { font-size: 12.5px; color: var(--text-3); }
+
+  /* ---------- Login modal ---------- */
+  .modal {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -46%); width: min(420px, calc(100vw - 32px));
+    background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-lg); padding: 26px; z-index: 70;
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s, transform .15s, visibility .15s;
+  }
+  .modal.open { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, -50%); box-shadow: 0 0 0 100vmax rgba(15,23,42,.45), var(--shadow-lg); }
+  .modal h3 { margin: 12px 0 6px; font-size: 18px; }
+  .modal p { margin: 0 0 18px; color: var(--text-3); font-size: 13.5px; line-height: 1.5; }
+  .modal-icon { width: 44px; height: 44px; border-radius: 11px; background: #e6efff; color: var(--primary); display: grid; place-items: center; }
+  .modal-f { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  .viewonly { display: flex; gap: 10px; align-items: center; background: #f3f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; color: var(--text-2); font-size: 13px; margin-bottom: 18px; }
+
+  /* ---------- Toast ---------- */
+  .toasts { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); align-items: center; display: flex; flex-direction: column; gap: 10px; z-index: 90; }
+  .toast {
+    background: #111827; color: #fff; padding: 12px 16px; border-radius: 10px; box-shadow: var(--shadow-lg);
+    display: flex; gap: 10px; align-items: center; font-size: 13.5px; animation: up .25s ease; max-width: 380px;
+  }
+  .toast svg { color: #4ade80; }
+  .toast.error svg { color: #f87171; }
+  @keyframes up { from { transform: translateY(10px); opacity: 0; } }
+
+  /* ---------- Loading ---------- */
+  .loading { display: grid; place-items: center; height: 60vh; color: var(--text-3); gap: 12px; }
+  .skeleton { background: linear-gradient(90deg, #eef1f5 25%, #f6f8fa 50%, #eef1f5 75%); background-size: 200% 100%; animation: sh 1.2s infinite; border-radius: 8px; }
+  @keyframes sh { to { background-position: -200% 0; } }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1100px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid-2, .grid-2b { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    .sidebar { position: fixed; left: 0; z-index: 60; transform: translateX(-100%); transition: transform .2s; }
+    .sidebar.open { transform: none; }
+    .topbar .menu-btn { display: inline-flex; }
+    .content { padding: 18px 16px 32px; }
+    .topbar { padding: 0 16px; }
+    .sync-text { display: none; }
+    .form-grid, .kv { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <div class="brand-logo">M</div>
+        <div>
+          <div class="brand-name">MIESCOR</div>
+          <div class="brand-sub">Job Order Automation System</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">Menu</div>
+      <a data-view="dashboard" class="active"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</a>
+      <a data-view="requests"><svg class="i" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Job Requests<span class="count" id="navPending">0</span></a>
+      <a data-view="history"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>Job Order History</a>
+      <div class="nav-label">Google Workspace</div>
+      <a id="lnkForm" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8M16 17H8"/></svg>Request Form</a>
+      <a id="lnkSheet" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Google Sheet</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user">
+        <div class="avatar" id="avatar">A</div>
+        <div><div class="user-email" id="userEmail">—</div><div style="color:#93a4c0" id="userRole"></div></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="preview-banner" id="previewBanner">Preview mode: showing sample data (no Google Sheets or email). Admin passcode for the preview is <b>demo</b>. Set API_URL in index.html to go live.</div>
+    <header class="topbar">
+      <button class="btn icon-btn btn-ghost menu-btn" id="menuBtn" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <div class="crumb" id="pageCrumb">Overview of job order requests</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="sync"><span class="live-dot"></span><span class="sync-text" id="syncText">Connecting…</span></div>
+      <button class="btn" id="authBtn">Admin login</button>
+      <button class="btn icon-btn" id="refreshBtn" title="Refresh now" aria-label="Refresh"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    </header>
+    <main class="content" id="content">
+      <div class="loading"><svg class="i spin" viewBox="0 0 24 24" style="width:28px;height:28px"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg>Loading job orders from Google Sheets…</div>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<form class="modal" id="loginModal" autocomplete="off">
+  <div class="modal-icon"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+  <h3>Admin login</h3>
+  <p>Enter the admin passcode to process and update job orders. Visitors can view the dashboard without logging in.</p>
+  <div class="err" id="loginErr"></div>
+  <div class="field"><label for="loginInput">Passcode</label><input type="password" id="loginInput" autocomplete="current-password"></div>
+  <div class="modal-f">
+    <button type="button" class="btn" id="loginCancel">Cancel</button>
+    <button type="submit" class="btn btn-primary" id="loginSubmit">Log in</button>
+  </div>
+</form>
+<div class="toasts" id="toasts"></div>
+<div class="tip" id="tip"><div class="tv"></div><div class="tl"></div></div>
+
+<script>
+/* =========================================================================
+   CONFIG: paste your Apps Script Web app URL here (ends with /exec).
+   Leave it empty to run in preview mode with sample data.
+   ========================================================================= */
+const API_URL = '';
+
+/* =========================================================================
+   Icons
+   ========================================================================= */
+const ICON = {
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/>',
+  sheet: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  done: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/>',
+  layers: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  alert: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
+  spinner: '<path d="M21 12a9 9 0 1 1-6.22-8.56"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+};
+const icon = (name, extra = '') => `<svg class="i ${extra}" viewBox="0 0 24 24">${ICON[name]}</svg>`;
+
+/* =========================================================================
+   Helpers
+   ========================================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+const parseDay = (s) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const toDayStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fmtDay = (s) => { const d = parseDay(s); return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'; };
+const fmtDT = (iso) => { if (!iso) return '—'; const d = new Date(iso); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+const fmtTime = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const isProcessed = (r) => r.status && r.status !== 'Pending';
+const isNew = (r) => !isProcessed(r) && (Date.now() - new Date(r.timestamp)) < 24 * 3600e3;
+function ago(iso) {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+  if (mins < 60) return mins <= 1 ? 'just now' : `${mins} min ago`;
+  const h = Math.round(mins / 60); if (h < 24) return `${h} hr${h > 1 ? 's' : ''} ago`;
+  const d = Math.round(h / 24); return `${d} day${d > 1 ? 's' : ''} ago`;
+}
+const statusChip = (s) => `<span class="chip s-${slug(s || 'Pending')}">${esc(s || 'Pending')}</span>`;
+const urgencyChip = (u) => u ? `<span class="chip u-${slug(u)}">${esc(u)}</span>` : '—';
+const initials = (s) => String(s || '?').replace(/@.*/, '').split(/[.\s_+-]/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || '?';
+
+/* =========================================================================
+   API: calls the Apps Script Web app; sample data when API_URL is empty
+   ========================================================================= */
+const LIVE = /^https:\/\/script\.google\.com\//.test(API_URL);
+class ApiError extends Error { constructor(msg, code) { super(msg); this.code = code; } }
+async function api(action, extra = {}) {
+  const body = { action, ...extra };
+  if (state.passcode && !body.passcode) body.passcode = state.passcode;
+  let res;
+  if (!LIVE) {
+    res = await Mock.handle(body);
+  } else if (action === 'data' && !body.passcode) {
+    res = await (await fetch(API_URL + '?action=data')).json();
+  } else {
+    // text/plain avoids a CORS preflight, which Apps Script does not support
+    res = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
+  }
+  if (!res.ok) throw new ApiError(res.error || 'Request failed', res.code);
+  return res.data;
+}
+
+/* =========================================================================
+   State
+   ========================================================================= */
+// sessionStorage can be unavailable (privacy modes, file previews); fall back to memory
+const store = (() => {
+  const mem = {};
+  return {
+    get: (k) => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return mem[k] || ''; } },
+    set: (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch (e) { mem[k] = v; } },
+  };
+})();
+const state = {
+  data: null,
+  view: 'dashboard',
+  reqFilter: { q: '', urgency: 'all', type: 'all' },
+  histFilter: { q: '', status: 'all' },
+  current: null,
+  seenRows: null,
+  busy: false,
+  passcode: store.get('jo_passcode'),
+};
+const isAdmin = () => !!(state.data && state.data.admin);
+const pending = () => state.data.requests.filter((r) => !isProcessed(r));
+const processed = () => state.data.requests.filter(isProcessed);
+
+const VIEWS = {
+  dashboard: ['Dashboard', 'Overview of job order requests'],
+  requests: ['Job Requests', 'Pending requests submitted through the Google Form'],
+  history: ['Job Order History', 'All processed job orders'],
+};
+
+/* =========================================================================
+   Data loading + auto-sync
+   ========================================================================= */
+async function load(silent = false) {
+  const btn = $('#refreshBtn svg');
+  btn.classList.add('spin');
+  try {
+    let data;
+    try {
+      data = await api('data');
+    } catch (e) {
+      if (e.code !== 'AUTH') throw e;
+      // saved passcode no longer valid: fall back to view-only
+      setPasscode('');
+      data = await api('data');
+    }
+    const firstLoad = !state.data;
+    // detect new form submissions since the last sync
+    const rows = new Set(data.requests.map((r) => r.row + '|' + r.timestamp));
+    if (state.seenRows) {
+      const fresh = data.requests.filter((r) => !state.seenRows.has(r.row + '|' + r.timestamp) && !isProcessed(r));
+      if (fresh.length) toast(`${fresh.length} new job order request${fresh.length > 1 ? 's' : ''} received`, 'ok');
+    }
+    state.seenRows = rows;
+    state.data = data;
+    $('#syncText').textContent = `Synced with Google Sheets · ${fmtTime(new Date())}`;
+    if (firstLoad) $('#previewBanner').style.display = LIVE ? 'none' : 'block';
+    initChrome();
+    if (!(silent && $('#drawer').classList.contains('open'))) render();
+    else updateCounts();
+  } catch (e) {
+    $('#syncText').textContent = 'Sync failed';
+    if (!state.data) $('#content').innerHTML = `<div class="card empty"><div class="big">Could not load data</div>${esc(e.message || e)}</div>`;
+    else if (!silent) toast(e.message || String(e), 'error');
+  } finally {
+    btn.classList.remove('spin');
+  }
+}
+
+function initChrome() {
+  const d = state.data, admin = isAdmin();
+  $('#userEmail').textContent = admin ? 'Administrator' : 'Visitor';
+  $('#userRole').textContent = admin ? 'Can process job orders' : 'View only';
+  $('#avatar').textContent = admin ? 'AD' : 'V';
+  $('#lnkForm').href = d.formUrl || '#';
+  $('#lnkForm').style.display = d.formUrl ? '' : 'none';
+  $('#lnkSheet').href = d.sheetUrl || '#';
+  $('#lnkSheet').style.display = d.sheetUrl ? '' : 'none';
+  $('#authBtn').innerHTML = admin ? `${icon('logout')}Log out` : `${icon('lock')}Admin login`;
+}
+
+function setPasscode(code) {
+  state.passcode = code;
+  store.set('jo_passcode', code);
+}
+
+/* ---------- Admin login ---------- */
+function openLogin() {
+  $('#loginErr').style.display = 'none';
+  $('#loginInput').value = '';
+  $('#loginModal').classList.add('open');
+  $('#overlay').classList.add('open');
+  setTimeout(() => $('#loginInput').focus(), 50);
+}
+function closeLogin() {
+  $('#loginModal').classList.remove('open');
+  if (!$('#drawer').classList.contains('open')) $('#overlay').classList.remove('open');
+}
+async function doLogin(e) {
+  e.preventDefault();
+  const code = $('#loginInput').value.trim();
+  if (!code) return;
+  const btn = $('#loginSubmit');
+  btn.disabled = true; btn.innerHTML = `${icon('spinner', 'spin')}Checking…`;
+  try {
+    await api('login', { passcode: code });
+    setPasscode(code);
+    closeLogin();
+    closeDrawer();
+    await load();
+    toast('Logged in as administrator', 'ok');
+  } catch (err) {
+    $('#loginErr').textContent = err.code === 'AUTH' ? 'Incorrect passcode. Please try again.' : (err.message || String(err));
+    $('#loginErr').style.display = 'block';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Log in';
+  }
+}
+async function logout() {
+  setPasscode('');
+  closeDrawer();
+  await load();
+  toast('Logged out. You are now in view-only mode.', 'ok');
+}
+
+function updateCounts() { $('#navPending').textContent = pending().length; }
+
+/* =========================================================================
+   Routing
+   ========================================================================= */
+function go(view) {
+  state.view = view;
+  $$('.nav a[data-view]').forEach((a) => a.classList.toggle('active', a.dataset.view === view));
+  $('#sidebar').classList.remove('open');
+  render();
+  window.scrollTo(0, 0);
+}
+
+function render() {
+  if (!state.data) return;
+  updateCounts();
+  const [t, c] = VIEWS[state.view];
+  $('#pageTitle').textContent = t;
+  $('#pageCrumb').textContent = c;
+  ({ dashboard: renderDashboard, requests: renderRequests, history: renderHistory })[state.view]();
+}
+
+/* =========================================================================
+   Dashboard
+   ========================================================================= */
+function renderDashboard() {
+  const all = state.data.requests;
+  const pend = pending();
+  const urgent = pend.filter((r) => r.urgency === 'High' || r.urgency === 'Critical').length;
+  const inProg = all.filter((r) => r.status === 'In Progress' || r.status === 'Approved');
+  const completed = all.filter((r) => r.status === 'Completed');
+  const decided = all.filter((r) => isProcessed(r) && r.status !== 'Rejected').length;
+  const rate = decided ? Math.round((completed.length / decided) * 100) : 0;
+  const now = new Date();
+  const thisMonth = all.filter((r) => { const d = new Date(r.timestamp); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }).length;
+  const hour = now.getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+
+  const kpi = (label, value, foot, ic, bg, fg, view) => `
+    <div class="card kpi" data-go="${view}">
+      <div class="kpi-top"><span class="kpi-label">${label}</span><span class="kpi-icon" style="background:${bg};color:${fg}">${icon(ic)}</span></div>
+      <div class="kpi-value">${value}</div>
+      <div class="kpi-foot">${foot}</div>
+    </div>`;
+
+  const recent = pend.slice().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 5);
+
+  $('#content').innerHTML = `
+    <div class="welcome">
+      <div><h2>${greet}!</h2><p>${now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} · Here's the status of job order requests today.</p></div>
+      <button class="btn btn-primary" data-go="requests">${icon('arrow')}${isAdmin() ? 'Process' : 'View'} pending requests</button>
+    </div>
+    <div class="kpis">
+      ${kpi('Pending Requests', pend.length, urgent ? `<b>${urgent}</b> high / critical urgency` : 'No urgent requests', 'clock', '#fff4e0', '#8f5200', 'requests')}
+      ${kpi('Active Job Orders', inProg.length, 'Approved or in progress', 'wrench', '#efeaff', '#5435c0', 'history')}
+      ${kpi('Completed', completed.length, `<b>${rate}%</b> completion rate`, 'done', '#e3f6e8', '#136b2c', 'history')}
+      ${kpi('Total Requests', all.length, `<b>${thisMonth}</b> received this month`, 'layers', '#e6efff', '#1d4cb5', 'history')}
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-h"><div><h2>Requests received per day</h2><div class="sub">Last 14 days · ${countLast(14)} requests</div></div></div>
+        <div class="card-b"><div class="chart" id="trendChart" role="img" aria-label="Column chart of job order requests received per day over the last 14 days"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><h2>Job orders by status</h2><div class="sub">All requests</div></div></div>
+        <div class="card-b"><div class="hbars" id="statusBars"></div></div>
+      </div>
+    </div>
+    <div class="grid-2b">
+      <div class="card">
+        <div class="card-h"><div><h2>Requests by type</h2><div class="sub">All requests</div></div></div>
+        <div class="card-b"><div class="hbars" id="typeBars"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><h2>Latest pending requests</h2><div class="sub">Click a request to ${isAdmin() ? 'process' : 'view'} it</div></div><div class="spacer"></div><button class="btn btn-sm" data-go="requests">View all</button></div>
+        <div class="card-b" style="padding:8px 0 0">
+          ${recent.length ? `<div class="table-wrap"><table class="t"><tbody>
+            ${recent.map((r) => `<tr data-row="${r.row}">
+              <td><div class="primary">${esc(r.name)}${isNew(r) ? '<span class="new-badge">NEW</span>' : ''}</div><div class="muted">${esc(r.department)}</div></td>
+              <td><div>${esc(r.type)}</div><div class="muted">${ago(r.timestamp)}</div></td>
+              <td>${urgencyChip(r.urgency)}</td>
+              <td style="text-align:right"><button class="btn btn-sm">${isAdmin() ? 'Process' : 'View'}</button></td>
+            </tr>`).join('')}
+          </tbody></table></div>` : `<div class="empty"><div class="big">All caught up</div>No pending job order requests.</div>`}
+        </div>
+      </div>
+    </div>`;
+
+  drawTrend();
+  const order = ['Pending', 'Approved', 'In Progress', 'Completed', 'On Hold', 'Rejected'];
+  drawHBars($('#statusBars'), order.map((s) => [s, all.filter((r) => (r.status || 'Pending') === s).length]), 'job orders');
+  const types = {};
+  all.forEach((r) => { types[r.type] = (types[r.type] || 0) + 1; });
+  drawHBars($('#typeBars'), Object.entries(types).sort((a, b) => b[1] - a[1]), 'requests');
+}
+
+function countLast(days) {
+  const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - (days - 1));
+  return state.data.requests.filter((r) => new Date(r.timestamp) >= from).length;
+}
+
+function drawTrend() {
+  const el = $('#trendChart');
+  if (!el) return;
+  const days = [];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  for (let i = 13; i >= 0; i--) { const d = new Date(today); d.setDate(d.getDate() - i); days.push({ d, key: toDayStr(d), v: 0 }); }
+  const idx = Object.fromEntries(days.map((x, i) => [x.key, i]));
+  state.data.requests.forEach((r) => { const k = toDayStr(new Date(r.timestamp)); if (k in idx) days[idx[k]].v++; });
+
+  const W = el.clientWidth || 600, H = 230, pl = 30, pr = 6, pt = 14, pb = 28;
+  const pw = W - pl - pr, ph = H - pt - pb;
+  const max = Math.max(...days.map((x) => x.v));
+  const top = Math.max(4, Math.ceil(max / 2) * 2);
+  const y = (v) => pt + ph - (v / top) * ph;
+  const step = pw / days.length, bw = Math.min(30, step * 0.6);
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  [0, top / 2, top].forEach((t) => {
+    s += `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)" stroke-width="1"/>`;
+    s += `<text class="axis-text" x="${pl - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  });
+  days.forEach((x, i) => {
+    const cx = pl + step * i + step / 2, bx = cx - bw / 2;
+    if (x.v > 0) {
+      const by = y(x.v), h = pt + ph - by, r = Math.min(4, h, bw / 2);
+      s += `<path d="M${bx},${by + h}V${by + r}Q${bx},${by} ${bx + r},${by}H${bx + bw - r}Q${bx + bw},${by} ${bx + bw},${by + r}V${by + h}Z" fill="var(--series-1)"/>`;
+    }
+    if (i % 2 === 1 || i === 13) {
+      const lbl = i === 13 ? 'Today' : x.d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      s += `<text class="axis-text" x="${cx}" y="${H - 8}" text-anchor="middle">${lbl}</text>`;
+    }
+    s += `<rect x="${pl + step * i}" y="${pt}" width="${step}" height="${ph}" fill="transparent" data-tip-v="${x.v} request${x.v === 1 ? '' : 's'}" data-tip-l="${x.d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}"/>`;
+  });
+  s += `<line x1="${pl}" x2="${W - pr}" y1="${pt + ph}" y2="${pt + ph}" stroke="#c9d0db" stroke-width="1"/></svg>`;
+  el.innerHTML = s;
+}
+
+function drawHBars(el, entries, unit) {
+  const max = Math.max(1, ...entries.map((e) => e[1]));
+  el.innerHTML = entries.map(([label, v]) => `
+    <div class="hbar" data-tip-v="${v} ${v === 1 ? unit.replace(/s$/, '') : unit}" data-tip-l="${esc(label)}">
+      <span class="hbar-label">${esc(label)}</span>
+      <div class="hbar-track">${v ? `<div class="hbar-fill" style="width:${(v / max) * 100}%"></div>` : ''}</div>
+      <span class="hbar-val">${v}</span>
+    </div>`).join('');
+}
+
+/* =========================================================================
+   Job Requests (pending)
+   ========================================================================= */
+function renderRequests() {
+  const f = state.reqFilter;
+  const types = state.data.options.requestTypes;
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="toolbar">
+        <div class="search">${icon('search')}<input id="reqSearch" placeholder="Search name, department, location…" value="${esc(f.q)}"></div>
+        <select class="select" id="reqType"><option value="all">All request types</option>${types.map((t) => `<option ${f.type === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+        <div class="tabs" id="reqUrg">
+          ${['all', 'Critical', 'High', 'Medium', 'Low'].map((u) => `<button class="tab ${f.urgency === u ? 'active' : ''}" data-u="${u}">${u === 'all' ? 'All urgency' : u}</button>`).join('')}
+        </div>
+      </div>
+      <div id="reqTable"></div>
+    </div>`;
+  $('#reqSearch').addEventListener('input', (e) => { f.q = e.target.value; drawReqTable(); });
+  $('#reqType').addEventListener('change', (e) => { f.type = e.target.value; drawReqTable(); });
+  $$('#reqUrg .tab').forEach((b) => b.addEventListener('click', () => { f.urgency = b.dataset.u; $$('#reqUrg .tab').forEach((x) => x.classList.toggle('active', x === b)); drawReqTable(); }));
+  drawReqTable();
+}
+
+const URG_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
+function drawReqTable() {
+  const f = state.reqFilter, q = f.q.trim().toLowerCase();
+  const all = pending();
+  const rows = all.filter((r) =>
+    (f.type === 'all' || r.type === f.type) &&
+    (f.urgency === 'all' || r.urgency === f.urgency) &&
+    (!q || [r.name, r.department, r.location, r.type, r.description, r.employeeId].join(' ').toLowerCase().includes(q))
+  ).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+  $('#reqTable').innerHTML = rows.length ? `
+    <div class="table-wrap"><table class="t">
+      <thead><tr><th>Submitted</th><th>Requester</th><th>Request</th><th>Location</th><th>Urgency</th><th>Waiting</th><th></th></tr></thead>
+      <tbody>${rows.map((r) => `<tr data-row="${r.row}">
+        <td class="nowrap"><div>${fmtDay(toDayStr(new Date(r.timestamp)))}</div><div class="muted">${fmtTime(new Date(r.timestamp))}</div></td>
+        <td><div class="primary nowrap">${esc(r.name)}${isNew(r) ? '<span class="new-badge">NEW</span>' : ''}</div><div class="muted">${esc(r.department)} · ${esc(r.employeeId)}</div></td>
+        <td><div class="primary">${esc(r.type)}</div><div class="muted desc-cell">${esc(r.description)}</div></td>
+        <td>${esc(r.location)}</td>
+        <td>${urgencyChip(r.urgency)}</td>
+        <td class="nowrap">${ago(r.timestamp)}</td>
+        <td style="text-align:right"><button class="btn btn-sm ${isAdmin() ? 'btn-primary' : ''}">${isAdmin() ? 'Process' : 'View'}</button></td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+    <div class="table-foot">Showing ${rows.length} of ${all.length} pending request${all.length === 1 ? '' : 's'} · oldest first · new Google Form submissions appear automatically</div>`
+    : `<div class="empty"><div class="big">${all.length ? 'No matching requests' : 'All caught up!'}</div>${all.length ? 'Try a different search or filter.' : 'New requests from the Google Form will appear here automatically.'}</div>`;
+}
+
+/* =========================================================================
+   History (processed)
+   ========================================================================= */
+function renderHistory() {
+  const f = state.histFilter;
+  const list = processed();
+  const statuses = state.data.options.statuses;
+  const count = (s) => list.filter((r) => r.status === s).length;
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="toolbar">
+        <div class="tabs" id="histTabs">
+          <button class="tab ${f.status === 'all' ? 'active' : ''}" data-s="all">All<span class="n">${list.length}</span></button>
+          ${statuses.map((s) => `<button class="tab ${f.status === s ? 'active' : ''}" data-s="${esc(s)}">${esc(s)}<span class="n">${count(s)}</span></button>`).join('')}
+        </div>
+        <div class="search">${icon('search')}<input id="histSearch" placeholder="Search JO number, requester, personnel…" value="${esc(f.q)}"></div>
+        <div style="flex:1"></div>
+        <button class="btn" id="exportBtn">${icon('download')}Export CSV</button>
+      </div>
+      <div id="histTable"></div>
+    </div>`;
+  $$('#histTabs .tab').forEach((b) => b.addEventListener('click', () => { f.status = b.dataset.s; $$('#histTabs .tab').forEach((x) => x.classList.toggle('active', x === b)); drawHistTable(); }));
+  $('#histSearch').addEventListener('input', (e) => { f.q = e.target.value; drawHistTable(); });
+  $('#exportBtn').addEventListener('click', exportCsv);
+  drawHistTable();
+}
+
+function filteredHistory() {
+  const f = state.histFilter, q = f.q.trim().toLowerCase();
+  return processed().filter((r) =>
+    (f.status === 'all' || r.status === f.status) &&
+    (!q || [r.joNumber, r.name, r.department, r.type, r.personnel, r.location].join(' ').toLowerCase().includes(q))
+  ).sort((a, b) => new Date(b.processedAt || b.timestamp) - new Date(a.processedAt || a.timestamp));
+}
+
+function emailCell(s) {
+  s = String(s || '');
+  if (s.startsWith('Sent')) return `<span class="email-ok">${icon('check')}Sent</span>`;
+  if (s.startsWith('Failed')) return `<span class="email-fail" title="${esc(s)}">Failed</span>`;
+  return `<span class="email-no">—</span>`;
+}
+
+function drawHistTable() {
+  const rows = filteredHistory();
+  $('#histTable').innerHTML = rows.length ? `
+    <div class="table-wrap"><table class="t">
+      <thead><tr><th>JO Number</th><th>Requester</th><th>Request</th><th>Assigned Personnel</th><th>Schedule</th><th>Status</th><th>Processed</th><th>Email</th></tr></thead>
+      <tbody>${rows.map((r) => `<tr data-row="${r.row}">
+        <td class="nowrap"><span class="mono primary">${esc(r.joNumber)}</span></td>
+        <td><div class="primary nowrap">${esc(r.name)}</div><div class="muted">${esc(r.department)}</div></td>
+        <td><div>${esc(r.type)}</div><div class="muted">${esc(r.location)}</div></td>
+        <td>${esc(r.personnel) || '—'}</td>
+        <td class="nowrap"><div>${fmtDay(r.scheduledDate)}</div><div class="muted">${r.targetDate ? 'Target ' + fmtDay(r.targetDate) : ''}</div></td>
+        <td>${statusChip(r.status)}</td>
+        <td class="nowrap muted" style="margin:0">${fmtDT(r.processedAt)}</td>
+        <td>${emailCell(r.emailSent)}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+    <div class="table-foot">Showing ${rows.length} job order${rows.length === 1 ? '' : 's'} · click a row to ${isAdmin() ? 'view or update its status' : 'view details'}</div>`
+    : `<div class="empty"><div class="big">No job orders found</div>Processed job orders will be listed here.</div>`;
+}
+
+function exportCsv() {
+  const cols = [['JO Number', 'joNumber'], ['Status', 'status'], ['Requester', 'name'], ['Email', 'email'], ['Department', 'department'],
+    ['Request Type', 'type'], ['Location', 'location'], ['Description', 'description'], ['Priority', 'priority'], ['Scheduled Date', 'scheduledDate'],
+    ['Target Completion', 'targetDate'], ['Assigned Personnel', 'personnel'], ['Remarks', 'remarks'], ['Processed At', 'processedAt']];
+  const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = [cols.map((c) => q(c[0])).join(',')].concat(filteredHistory().map((r) => cols.map((c) => q(r[c[1]])).join(','))).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+  a.download = `job-order-history-${toDayStr(new Date())}.csv`;
+  a.click();
+}
+
+/* =========================================================================
+   Process drawer
+   ========================================================================= */
+function openDrawer(row) {
+  const r = state.data.requests.find((x) => String(x.row) === String(row));
+  if (!r) return;
+  state.current = r;
+  const update = isProcessed(r);
+  const o = state.data.options;
+  const today = toDayStr(new Date());
+  const sched = r.scheduledDate || (r.preferredDate && r.preferredDate >= today ? r.preferredDate : today);
+  const target = r.targetDate || (() => { const d = parseDay(sched); d.setDate(d.getDate() + 2); return toDayStr(d); })();
+  const status = update ? r.status : 'Approved';
+  const priority = r.priority || (o.priorities.includes(r.urgency) ? r.urgency : 'Medium');
+
+  // personnel: recommended (matching specialization) first, with current workload
+  const load = {};
+  state.data.requests.forEach((x) => { if (x.personnel && (x.status === 'Approved' || x.status === 'In Progress')) load[x.personnel] = (load[x.personnel] || 0) + 1; });
+  const ppl = state.data.personnel;
+  const opt = (p) => `<option value="${esc(p.name)}" ${r.personnel === p.name ? 'selected' : ''}>${esc(p.name)} — ${esc(p.role)} · ${load[p.name] || 0} active</option>`;
+  const rec = ppl.filter((p) => p.specialization === r.type), others = ppl.filter((p) => p.specialization !== r.type);
+  const kv = (k, v, full) => `<div class="${full ? 'full' : ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  const admin = isAdmin();
+  const visitorSection = `
+      <div class="viewonly">${icon('eye')}<span>You are viewing in <b>view-only mode</b>. Log in as admin to process or update this job order.</span></div>
+      ${update ? `<div class="section-t">Processing details</div>
+      <div class="autofill"><div class="kv">
+        ${kv('Job Order No.', `<span class="mono">${esc(r.joNumber)}</span>`)}
+        ${kv('Status', statusChip(r.status))}
+        ${kv('Scheduled Date', fmtDay(r.scheduledDate))}
+        ${kv('Target Completion', fmtDay(r.targetDate))}
+        ${kv('Priority', esc(r.priority) || '—')}
+        ${kv('Assigned Personnel', esc(r.personnel) || '—')}
+        ${kv('Processed', fmtDT(r.processedAt))}
+        ${kv('Confirmation Email', emailCell(r.emailSent))}
+        ${kv('Remarks', esc(r.remarks) || '—', true)}
+      </div></div>` : ''}`;
+
+  $('#drawer').innerHTML = `
+    <div class="drawer-h">
+      <div style="flex:1">
+        <h3>${update ? 'Job Order ' + esc(r.joNumber) : admin ? 'Process Job Order Request' : 'Job Order Request'}</h3>
+        <div class="meta">${update ? statusChip(r.status) : statusChip('Pending')}<span>Sheet row ${r.row}</span><span>·</span><span>Submitted ${fmtDT(r.timestamp)}</span></div>
+      </div>
+      <button class="btn icon-btn btn-ghost" data-close aria-label="Close">${icon('x')}</button>
+    </div>
+    <div class="drawer-b" id="drawerBody">
+      <div class="section-t">Request information <span class="tag">${icon('sheet')}Auto-filled from Google Sheets</span></div>
+      <div class="autofill"><div class="kv">
+        ${kv('Requester', esc(r.name))}
+        ${kv('Employee ID', esc(r.employeeId))}
+        ${kv('Department', esc(r.department))}
+        ${kv('Contact Number', esc(r.contact))}
+        ${kv('Email Address', esc(r.email))}
+        ${kv('Location / Site', esc(r.location))}
+        ${kv('Request Type', esc(r.type))}
+        ${kv('Urgency', urgencyChip(r.urgency))}
+        ${kv('Preferred Date', fmtDay(r.preferredDate))}
+        ${kv('Date Submitted', fmtDT(r.timestamp))}
+        ${kv('Description of Work', esc(r.description), true)}
+      </div></div>
+
+      ${admin ? `      <div class="section-t">Processing details</div>
+      <div class="err" id="formErr"></div>
+      <form id="procForm" class="form-grid" novalidate>
+        <div class="field"><label>Job Order No.</label><input readonly value="${esc(r.joNumber || 'Auto-generated on submit')}"></div>
+        <div class="field"><label for="fStatus">Status <span class="req">*</span></label>
+          <select id="fStatus">${o.statuses.map((s) => `<option ${s === status ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+        <div class="field"><label for="fSched">Scheduled Date <span class="req">*</span></label><input type="date" id="fSched" value="${sched}"></div>
+        <div class="field"><label for="fTarget">Target Completion</label><input type="date" id="fTarget" value="${target}"></div>
+        <div class="field"><label for="fPriority">Priority</label>
+          <select id="fPriority">${o.priorities.map((p) => `<option ${p === priority ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+          <span class="hint">Requester marked this as ${esc(r.urgency || '—')}</span></div>
+        <div class="field"><label for="fPersonnel">Assigned Personnel <span class="req">*</span></label>
+          <select id="fPersonnel"><option value="">Select personnel…</option>
+            ${rec.length ? `<optgroup label="Recommended for ${esc(r.type)}">${rec.map(opt).join('')}</optgroup>` : ''}
+            <optgroup label="${rec.length ? 'Other personnel' : 'All personnel'}">${others.map(opt).join('')}</optgroup>
+          </select></div>
+        <div class="field full"><label for="fRemarks">Remarks</label><textarea id="fRemarks" placeholder="Instructions, materials needed, reason for rejection, etc.">${esc(r.remarks)}</textarea></div>
+        <label class="check full" style="grid-column:1/-1"><input type="checkbox" id="fEmail" checked>
+          <span><b>Send confirmation email to requester</b><br><span style="color:var(--text-3);font-size:12.5px">An email with the job order details will be sent to ${esc(r.email)}</span></span></label>
+      </form>
+` : visitorSection}
+    </div>
+    <div class="drawer-f" id="drawerFoot">
+      ${admin ? `<button class="btn" data-close>Cancel</button>
+      <button class="btn btn-primary" id="submitBtn">${icon('send')}${update ? 'Update Job Order' : 'Submit Job Order'}</button>`
+      : `<button class="btn" data-close>Close</button><button class="btn btn-primary" data-login>${icon('lock')}Admin login to process</button>`}
+    </div>`;
+
+  if (admin) {
+    $('#submitBtn').addEventListener('click', submitJobOrder);
+    $('#fStatus').addEventListener('change', syncRequired);
+    syncRequired();
+  }
+  $('#overlay').classList.add('open');
+  $('#drawer').classList.add('open');
+  $('#drawer').setAttribute('aria-hidden', 'false');
+}
+
+function syncRequired() {
+  const rejected = $('#fStatus').value === 'Rejected';
+  $$('#procForm .field').forEach((f) => f.classList.remove('invalid'));
+  $('label[for="fSched"] .req').style.visibility = rejected ? 'hidden' : 'visible';
+  $('label[for="fPersonnel"] .req').style.visibility = rejected ? 'hidden' : 'visible';
+  $('label[for="fRemarks"]').innerHTML = rejected ? 'Remarks <span class="req">*</span> <span style="font-weight:400;color:var(--text-3)">(reason for rejection)</span>' : 'Remarks';
+}
+
+function closeDrawer() {
+  if (state.busy) return;
+  $('#overlay').classList.remove('open');
+  $('#drawer').classList.remove('open');
+  $('#drawer').setAttribute('aria-hidden', 'true');
+  state.current = null;
+}
+
+async function submitJobOrder() {
+  const r = state.current;
+  const v = {
+    row: r.row,
+    timestamp: r.timestamp,
+    status: $('#fStatus').value,
+    priority: $('#fPriority').value,
+    scheduledDate: $('#fSched').value,
+    targetDate: $('#fTarget').value,
+    personnel: $('#fPersonnel').value,
+    remarks: $('#fRemarks').value.trim(),
+    sendEmail: $('#fEmail').checked,
+  };
+  // validation
+  const errs = [];
+  const mark = (id) => $('#' + id).closest('.field').classList.add('invalid');
+  $$('#procForm .field').forEach((f) => f.classList.remove('invalid'));
+  if (v.status !== 'Rejected') {
+    if (!v.scheduledDate) { errs.push('Scheduled date is required.'); mark('fSched'); }
+    if (!v.personnel) { errs.push('Please assign personnel.'); mark('fPersonnel'); }
+  } else if (!v.remarks) { errs.push('Please state the reason for rejection in Remarks.'); mark('fRemarks'); }
+  if (v.scheduledDate && v.targetDate && v.targetDate < v.scheduledDate) { errs.push('Target completion cannot be earlier than the scheduled date.'); mark('fTarget'); }
+  const errBox = $('#formErr');
+  if (errs.length) { errBox.innerHTML = errs.map(esc).join('<br>'); errBox.style.display = 'block'; errBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  errBox.style.display = 'none';
+
+  const btn = $('#submitBtn');
+  state.busy = true;
+  btn.disabled = true;
+  btn.innerHTML = `${icon('spinner', 'spin')}${v.sendEmail ? 'Updating sheet & sending email…' : 'Updating sheet…'}`;
+  try {
+    const res = await api('process', { payload: v });
+    const i = state.data.requests.findIndex((x) => x.row === res.request.row);
+    if (i > -1) state.data.requests[i] = res.request;
+    showSuccess(res, v);
+    render();
+    toast(`${res.request.joNumber} saved to Google Sheets`, 'ok');
+  } catch (e) {
+    if (e.code === 'AUTH') { setPasscode(''); initChrome(); }
+    errBox.textContent = e.code === 'AUTH' ? 'Your admin session expired or the passcode changed. Please log in again.' : (e.message || String(e));
+    errBox.style.display = 'block';
+    btn.disabled = false;
+    btn.innerHTML = `${icon('send')}Try again`;
+  } finally {
+    state.busy = false;
+  }
+}
+
+function showSuccess(res, v) {
+  const r = res.request;
+  $('#drawer .drawer-h h3').textContent = 'Job Order ' + r.joNumber;
+  $('#drawer .drawer-h .meta').innerHTML = `${statusChip(r.status)}<span>Sheet row ${r.row}</span><span>·</span><span>Processed ${fmtDT(r.processedAt)}</span>`;
+  const step = (ok, title, sub) => `<div class="step"><span class="ic ${ok ? '' : 'warn'}">${icon(ok ? 'check' : 'alert')}</span><div><b>${title}</b><span>${sub}</span></div></div>`;
+  $('#drawerBody').innerHTML = `
+    <div class="success">
+      <div class="success-icon">${icon('check')}</div>
+      <h3>Job order ${esc(r.joNumber)} saved</h3>
+      <div style="color:var(--text-3)">${esc(r.name)} · ${esc(r.type)} · ${statusChip(r.status)}</div>
+      <div class="steps">
+        ${step(true, 'Google Sheet updated', `Row ${r.row} of “Job Order Requests” now shows status ${esc(r.status)}`)}
+        ${v.sendEmail
+          ? step(res.emailSent, res.emailSent ? 'Confirmation email sent' : 'Email could not be sent', res.emailSent ? `Sent to ${esc(r.email)}` : esc(res.emailMessage))
+          : step(false, 'Email skipped', 'You chose not to notify the requester')}
+        ${step(true, 'Added to Job Order History', r.personnel ? `Assigned to ${esc(r.personnel)}` : 'No personnel assigned')}
+      </div>
+    </div>`;
+  $('#drawerFoot').innerHTML = `
+    <button class="btn" id="toHistory">View in history</button>
+    <button class="btn btn-primary" data-close>Done</button>`;
+  $('#toHistory').addEventListener('click', () => { closeDrawer(); go('history'); });
+}
+
+/* =========================================================================
+   Toasts + tooltip
+   ========================================================================= */
+function toast(msg, type = 'ok') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + (type === 'error' ? 'error' : '');
+  t.innerHTML = icon(type === 'error' ? 'alert' : 'done');
+  const span = document.createElement('span'); span.textContent = msg; t.appendChild(span);
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 4500);
+}
+
+const tip = $('#tip');
+document.addEventListener('pointermove', (e) => {
+  const el = e.target.closest && e.target.closest('[data-tip-v]');
+  if (!el) { tip.style.display = 'none'; return; }
+  tip.querySelector('.tv').textContent = el.getAttribute('data-tip-v');
+  tip.querySelector('.tl').textContent = el.getAttribute('data-tip-l');
+  tip.style.display = 'block';
+  const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x + 'px';
+  tip.style.top = (e.clientY - tip.offsetHeight - 12) + 'px';
+});
+
+window.addEventListener('scroll', () => { tip.style.display = 'none'; }, { passive: true });
+
+/* =========================================================================
+   Events
+   ========================================================================= */
+document.addEventListener('click', (e) => {
+  const nav = e.target.closest('.nav a[data-view]');
+  if (nav) { e.preventDefault(); go(nav.dataset.view); return; }
+  const g = e.target.closest('[data-go]');
+  if (g) { go(g.dataset.go); return; }
+  if (e.target.closest('[data-close]')) { closeDrawer(); return; }
+  const row = e.target.closest('tr[data-row]');
+  if (row) { openDrawer(row.dataset.row); return; }
+});
+$('#overlay').addEventListener('click', () => { closeLogin(); closeDrawer(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('#loginModal').classList.contains('open')) closeLogin(); else closeDrawer(); } });
+$('#refreshBtn').addEventListener('click', () => load());
+$('#authBtn').addEventListener('click', () => (isAdmin() ? logout() : openLogin()));
+$('#loginModal').addEventListener('submit', doLogin);
+$('#loginCancel').addEventListener('click', closeLogin);
+document.addEventListener('click', (e) => { if (e.target.closest('[data-login]')) openLogin(); });
+$('#menuBtn').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => state.view === 'dashboard' && drawTrend(), 120); });
+
+// Auto-sync every 30 seconds so new Google Form submissions show up on their own
+setInterval(() => { if (!document.hidden && !state.busy) load(true); }, 30000);
+
+/* =========================================================================
+   Preview-mode sample data (used only when opened outside Apps Script)
+   ========================================================================= */
+const Mock = (() => {
+  const OPTIONS = {
+    departments: ['Engineering', 'Operations', 'Finance', 'Human Resources', 'Information Technology', 'Procurement', 'Safety & Quality', 'Administration'],
+    requestTypes: ['Electrical', 'Mechanical', 'Civil / Structural', 'Plumbing', 'Aircon / HVAC', 'IT / Network', 'General Maintenance'],
+    urgency: ['Low', 'Medium', 'High', 'Critical'],
+    statuses: ['Approved', 'In Progress', 'Completed', 'On Hold', 'Rejected'],
+    priorities: ['Low', 'Medium', 'High', 'Critical'],
+  };
+  const personnel = [
+    ['Engr. Ramon Villanueva', 'Electrical Engineer', 'Electrical'], ['Mark Anthony Dizon', 'Electrician', 'Electrical'],
+    ['Joel Santiago', 'Mechanical Technician', 'Mechanical'], ['Engr. Patricia Lim', 'Civil Engineer', 'Civil / Structural'],
+    ['Rodel Manalo', 'Plumber', 'Plumbing'], ['Arnel Bautista', 'HVAC Technician', 'Aircon / HVAC'],
+    ['Kevin Ong', 'Network Administrator', 'IT / Network'], ['Danilo Ramos', 'Maintenance Staff', 'General Maintenance'],
+  ].map(([name, role, specialization]) => ({ name, role, specialization }));
+  const seed = [
+    [0, 9, 'Juan Dela Cruz', 'EMP-10231', 'Operations', '0917 123 4567', 'Main Office – 3rd Floor', 'Electrical', 'Flickering ceiling lights along the operations hallway. Two fixtures already busted.', 2, 'Medium'],
+    [0, 8, 'Maria Clara Santos', 'EMP-10452', 'Finance', '0918 234 5678', 'Main Office – 2nd Floor', 'Aircon / HVAC', 'Split-type aircon in the Finance room is leaking water onto the carpet.', 1, 'High'],
+    [1, 15, 'Jose Rizalino Cruz', 'EMP-10877', 'Information Technology', '0919 345 6789', 'Server Room', 'IT / Network', 'Network switch in rack 2 keeps rebooting; intermittent connectivity on 3F.', 0, 'Critical'],
+    [1, 10, 'Angelica Reyes', 'EMP-11003', 'Human Resources', '0920 456 7890', 'Main Office – Ground Floor', 'Plumbing', 'Clogged sink in the ground floor pantry.', 3, 'Low'],
+    [2, 13, 'Paolo Mendoza', 'EMP-10566', 'Engineering', '0921 567 8901', 'Warehouse A', 'Mechanical', 'Roll-up door motor in Warehouse A makes grinding noise and stops halfway.', 2, 'High'],
+    [3, 11, 'Kristine Aquino', 'EMP-10719', 'Procurement', '0922 678 9012', 'Main Office – 2nd Floor', 'General Maintenance', 'Request to repaint the procurement office wall and fix two loose cabinet hinges.', 7, 'Low'],
+    [4, 14, 'Ricardo Gomez', 'EMP-10144', 'Safety & Quality', '0923 789 0123', 'Motor Pool', 'Civil / Structural', 'Cracks on the motor pool ramp; potential tripping hazard.', 5, 'Medium', 'Approved', 'Engr. Patricia Lim', 'Medium', 'Site inspection scheduled before repair.'],
+    [5, 9, 'Liza Fernandez', 'EMP-10988', 'Administration', '0924 890 1234', 'Main Office – Lobby', 'Electrical', 'Replace the busted emergency light at the lobby exit.', 2, 'High', 'Completed', 'Mark Anthony Dizon', 'High', 'Emergency light replaced and tested.'],
+    [6, 16, 'Benjamin Torres', 'EMP-10322', 'Operations', '0925 901 2345', 'Substation Building', 'Electrical', 'Thermal scan showed hot spot on panel board PB-3.', 1, 'Critical', 'In Progress', 'Engr. Ramon Villanueva', 'Critical', 'Load transferred; awaiting replacement breaker.'],
+    [8, 10, 'Catherine Uy', 'EMP-10601', 'Finance', '0926 012 3456', 'Main Office – 2nd Floor', 'IT / Network', 'Set up a network printer for the Finance team.', 4, 'Medium', 'Completed', 'Kevin Ong', 'Low', 'Printer installed and shared to Finance group.'],
+    [9, 13, 'Ernesto Navarro', 'EMP-10245', 'Engineering', '0927 123 4560', 'Warehouse B', 'Aircon / HVAC', 'Exhaust fan in Warehouse B not working.', 3, 'Medium', 'Completed', 'Arnel Bautista', 'Medium', 'Replaced capacitor. Fan running normally.'],
+    [11, 8, 'Grace Villareal', 'EMP-10833', 'Human Resources', '0928 234 5601', 'Training Room', 'General Maintenance', 'Replace broken chairs and fix projector screen in the training room.', 6, 'Low', 'On Hold', 'Danilo Ramos', 'Low', 'Waiting for procurement of new chairs.'],
+    [13, 15, 'Noel Castillo', 'EMP-10477', 'Operations', '0929 345 6012', 'Main Office – 3rd Floor', 'Plumbing', 'Leaking pipe under the 3F comfort room sink.', 1, 'High', 'Completed', 'Rodel Manalo', 'High', 'Pipe fitting replaced.'],
+    [15, 11, 'Sheila Marquez', 'EMP-10699', 'Procurement', '0930 456 0123', 'Main Office – 2nd Floor', 'Mechanical', 'Request to install additional shelving in the supply room.', 10, 'Low', 'Rejected', '', 'Low', 'Out of scope for maintenance; please coordinate with Admin for furniture requests.'],
+  ];
+  const now = new Date();
+  const year = now.getFullYear();
+  let jo = 0;
+  const requests = seed.slice().reverse().map((d, i) => {
+    // never in the future: N days ago, a few hours before "now"
+    const ts = new Date(now.getTime() - (d[0] * 24 + (d[1] % 6) + 1) * 3600e3 - i * 7 * 60e3);
+    const pref = new Date(ts.getFullYear(), ts.getMonth(), ts.getDate() + d[9]);
+    const parts = d[2].toLowerCase().split(' ');
+    const r = {
+      row: i + 2, timestamp: ts.toISOString(), email: `demo+${parts[0][0]}${parts[parts.length - 1]}@example.com`,
+      name: d[2], employeeId: d[3], department: d[4], contact: d[5], location: d[6], type: d[7], description: d[8],
+      preferredDate: toDayStr(pref), urgency: d[10], joNumber: '', status: 'Pending', priority: '', scheduledDate: '', targetDate: '',
+      personnel: '', remarks: '', processedBy: '', processedAt: '', emailSent: '',
+    };
+    if (d[11]) {
+      const t = new Date(pref); t.setDate(t.getDate() + 2);
+      Object.assign(r, {
+        joNumber: `JO-${year}-${String(++jo).padStart(4, '0')}`, status: d[11], personnel: d[12], priority: d[13], remarks: d[14],
+        scheduledDate: d[11] === 'Rejected' ? '' : toDayStr(pref), targetDate: d[11] === 'Rejected' ? '' : toDayStr(t),
+        processedBy: 'admin@example.com', processedAt: new Date(ts.getTime() + 3 * 3600e3).toISOString(), emailSent: 'Sample data (no email)',
+      });
+    }
+    return r;
+  });
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const mask = (r) => ({ ...r, email: r.email.charAt(0) + '***' + r.email.slice(r.email.indexOf('@')),
+    contact: r.contact.replace(/\d(?=(?:\D*\d){3})/g, '•'), processedBy: r.processedBy ? 'Admin' : '' });
+  const PASS = 'demo';
+  return {
+    async handle(b) {
+      await wait(b.action === 'process' ? 1200 : 350);
+      const admin = b.passcode === PASS;
+      if (b.passcode && !admin) return { ok: false, code: 'AUTH', error: 'Incorrect passcode.' };
+      if (b.action === 'data') {
+        return { ok: true, data: { admin, requests: admin ? requests.map((r) => ({ ...r })) : requests.map(mask), personnel, options: OPTIONS,
+          formUrl: '#', sheetUrl: admin ? '#' : '', serverTime: new Date().toISOString() } };
+      }
+      if (!admin) return { ok: false, code: 'AUTH', error: 'Incorrect admin passcode.' };
+      if (b.action === 'login') return { ok: true };
+      if (b.action === 'process') {
+        const p = b.payload;
+        const r = requests.find((x) => x.row === p.row);
+        if (!r.joNumber) r.joNumber = `JO-${year}-${String(++jo).padStart(4, '0')}`;
+        Object.assign(r, {
+          status: p.status, priority: p.priority, scheduledDate: p.scheduledDate, targetDate: p.targetDate, personnel: p.personnel,
+          remarks: p.remarks, processedBy: 'admin@example.com', processedAt: new Date().toISOString(),
+          emailSent: p.sendEmail ? 'Sent (preview)' : 'Not sent',
+        });
+        return { ok: true, data: { request: { ...r }, emailSent: p.sendEmail, emailMessage: p.sendEmail ? 'Sent (preview)' : 'Not sent' } };
+      }
+      return { ok: false, error: 'Unknown action.' };
+    },
+  };
+})();
+
+load();
+</script>
+</body>
+</html>
