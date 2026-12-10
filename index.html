@@ -448,6 +448,10 @@
   .muted-p { margin: 0 0 22px; color: var(--text-3); }
   .auth-card form { display: flex; flex-direction: column; gap: 14px; }
   .auth-card .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .auth-card .two > * { min-width: 0; }
+  .auth-card .field input, .auth-card .field select { width: 100%; box-sizing: border-box; min-width: 0; }
+  .role-note { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: var(--text-2); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; margin: 4px 0 14px; }
+  .role-note svg { width: 16px; height: 16px; flex: none; margin-top: 1px; fill: none; stroke: var(--primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .btn-block { width: 100%; justify-content: center; height: 44px; margin-top: 6px; font-size: 14px; }
   .switch { text-align: center; margin: 18px 0 0; color: var(--text-3); font-size: 13.5px; }
   .switch a, .auth-form-link { color: var(--primary); font-weight: 600; text-decoration: none; }
@@ -689,6 +693,7 @@
     <div class="auth-card" id="authSignup" style="display:none">
       <h3>Create an account</h3>
       <p class="muted-p">An administrator will review and approve your account.</p>
+      <div class="role-note"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>New accounts get <b>view-only</b> access. Admin access can only be given by an existing administrator.</span></div>
       <div class="err" id="signupErr"></div>
       <form id="authSignupForm" novalidate>
         <div class="two">
