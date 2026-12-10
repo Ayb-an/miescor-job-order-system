@@ -691,6 +691,28 @@ const DUMMY_PERSONNEL = [
 ];
 
 /**
+ * Run from the editor to delete ALL job order requests (the 14 samples and
+ * any test submissions). The column headers and the Google Form stay.
+ */
+function clearAllRequests() {
+  const sheet = getRequestSheet_();
+  const n = sheet.getLastRow() - 1;
+  if (n > 0) sheet.deleteRows(2, n);
+  Logger.log('Deleted ' + Math.max(n, 0) + ' request row(s).');
+}
+
+/**
+ * Run from the editor to delete the sample personnel. Then type your real
+ * personnel into the Personnel tab (Name, Role, Specialization).
+ */
+function clearPersonnel() {
+  const ps = getSpreadsheet_().getSheetByName(APP.PERSONNEL_SHEET);
+  const n = ps ? ps.getLastRow() - 1 : 0;
+  if (n > 0) ps.deleteRows(2, n);
+  Logger.log('Deleted ' + Math.max(n, 0) + ' personnel row(s). Add your real personnel in the Personnel tab.');
+}
+
+/**
  * Adds realistic sample requests. Requester emails are "plus" aliases of YOUR
  * account (e.g. you+jdelacruz@gmail.com) so confirmation emails land in your
  * own inbox during the demo.

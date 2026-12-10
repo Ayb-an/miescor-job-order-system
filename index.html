@@ -930,7 +930,7 @@ async function doLogin(e) {
   const btn = $('#loginBtn');
   btn.disabled = true; btn.innerHTML = `${icon('spinner', 'spin')}Logging in…`;
   try {
-    const res = await api('login', { login, password });
+    const res = await api('login', { login, email: login, password });
     state.token = res.token;
     store.set('jo_token', res.token);
     $('#loginPassword').value = '';
