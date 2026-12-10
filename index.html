@@ -1193,7 +1193,7 @@ function renderDashboard() {
       <div class="card">
         <div class="card-h"><div><h2>Latest pending requests</h2><div class="sub">Click a request to ${isAdmin() ? 'process' : 'view'} it</div></div><div class="spacer"></div><button class="btn btn-sm" data-go="requests">View all</button></div>
         <div class="card-b" style="padding:8px 0 0">
-          ${recent.length ? `<div class="table-wrap"><table class="t"><tbody>
+          ${recent.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Requester</th><th>Request type</th><th>Urgency</th><th style="text-align:right">Action</th></tr></thead><tbody>
             ${recent.map((r) => `<tr data-row="${r.row}">
               <td><div class="primary">${esc(r.name)}${isNew(r) ? '<span class="new-badge">NEW</span>' : ''}</div><div class="muted">${esc(r.department)}</div></td>
               <td><div>${esc(r.type)}</div><div class="muted">${ago(r.timestamp)}</div></td>
